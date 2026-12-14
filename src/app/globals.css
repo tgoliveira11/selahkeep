@@ -5,6 +5,7 @@
 
 /* Design tokens — "Stillness" direction. See docs/DESIGN_SYSTEM.md. */
 :root {
+  --font-sans: "Schibsted Grotesk Variable";
   /* Surfaces & text */
   --background: #f7f6fa;
   --bg: #f7f6fa;
@@ -178,7 +179,6 @@ body {
   color: var(--foreground);
   font-family:
     var(--font-sans),
-    "Schibsted Grotesk",
     system-ui,
     -apple-system,
     BlinkMacSystemFont,

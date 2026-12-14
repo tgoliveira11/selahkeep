@@ -71,7 +71,7 @@ Follow `docs/TDR_DETERMINISTIC_APPLICATION_STATE.md` for every private async flo
 The adopted visual language is **"Stillness"** — see [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) (source specs in [`docs/design/`](docs/design/)).
 
 - **Style with design tokens only** (`src/app/globals.css`) — never hardcode hex. Every new surface must work in **light and dark** (`prefers-color-scheme`).
-- Typeface is **Schibsted Grotesk** via `next/font` (`--font-sans`); headings use tight tracking.
+- Typeface is **Schibsted Grotesk** bundled through Fontsource (`--font-sans`); headings use tight tracking.
 - **Chips are outlined** (category = `--border-2`/`--primary`; tag = `--border`/`--accent`), not filled. Primary buttons use `--primary-solid`/`--on-primary`; links/icons use `--primary`. Semantic colors stay semantic.
 - Reuse the canonical components/patterns (note card, vault dock, locked state, version diff, dictate panel, empty/loading/error). For screens **not** in the hero specs, **infer from the tokens and patterns** — do not invent a new language.
 - Keep account sign-in vs vault unlock visually separate; no crypto jargon in copy.
