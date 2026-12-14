@@ -1,6 +1,6 @@
 # Auth reset to `@tgoliveira/secure-auth`
 
-Branch: `main` (Phase 0 complete) · **Current published range:** `^0.10.2` (see `package.json`)
+Branch: `main` (Phase 0 complete) · **Current pinned version:** `0.14.0` (see `package.json`)
 
 > **Portable-vault amendment (2026-07-29):** The auth ownership reset remains current. The PRF
 > vault routes and post-login hook described in historical tables below are superseded by

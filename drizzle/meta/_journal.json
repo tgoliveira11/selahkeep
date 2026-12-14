@@ -176,6 +176,13 @@
       "when": 1785341040000,
       "tag": "0024_portable_vault_broker",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797254400000,
+      "tag": "0025_outpost_webhook_identity",
+      "breakpoints": true
     }
   ]
 }
