@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createOutpost } from "@tgoliveira/outpost";
+import { readOutpostEncryption } from "@/lib/outpost-encryption";
 import {
   DrizzleApiKeyRepository,
   DrizzleAuditRepository,
@@ -51,6 +52,7 @@ export function getOutpost() {
   if (!outpostInstance) {
     const config = buildOutpostEnvConfig(process.env);
     outpostInstance = createOutpost({
+      encryption: readOutpostEncryption(process.env),
       repositories: {
         outbox: new DrizzleOutboxRepository(outpostDb),
         suppressions: new DrizzleSuppressionRepository(outpostDb),

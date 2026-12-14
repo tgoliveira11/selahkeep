@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   enrollPortablePasskey,
   revokePortablePasskey,
@@ -33,7 +33,8 @@ vi.mock("@tgoliveira/vault-core/browser", () => ({
     puk: "A".repeat(43),
     encryptedVaultKey: { version: "enc-v1" },
   })),
-  createPortableVaultBrokerUnlockSession: vi.fn(async () => ({
+  createPortableVaultBrokerUnlockSession: vi.fn(async (options) => ({
+    mlKemPublicKey: options?.keyAgreement === "p256-ml-kem-768" ? "test-public-key" : undefined,
     publicJwk: { kty: "EC", crv: "P-256", x: "x", y: "y" },
     thumbprint: "thumbprint",
     unseal: mocks.unseal,
@@ -78,6 +79,7 @@ const mapping: PortableVaultMapping = {
 };
 
 describe("portable vault broker browser flow", () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal("fetch", vi.fn());
@@ -168,7 +170,8 @@ describe("portable vault broker browser flow", () => {
     expect(mocks.disposeEnrollment).toHaveBeenCalledOnce();
   });
 
-  it("returns the UVK only after receipt finalization and disposes the one-use session", async () => {
+  it.each([false, true])("finalizes the receipt and disposes the session (hybrid=%s)", async (hybrid) => {
+    vi.stubEnv("NEXT_PUBLIC_PORTABLE_VAULT_REQUIRE_HYBRID", String(hybrid));
     const order: string[] = [];
     const vaultKey = { type: "secret" } as CryptoKey;
     mocks.grant.mockResolvedValue({
@@ -212,6 +215,10 @@ describe("portable vault broker browser flow", () => {
       })
     ).resolves.toBe(vaultKey);
     expect(order).toEqual(["unwrapped", "finalized"]);
+    const expectedKey = hybrid ? "test-public-key" : undefined;
+    expect(mocks.grant.mock.calls[0]?.[0].mlKemPublicKey).toBe(expectedKey);
+    const brokerBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body));
+    expect(brokerBody.mlKemPublicKey).toBe(expectedKey);
     expect(mocks.unlockResponse).toHaveBeenCalledWith(
       expect.objectContaining({
         operation: { ownerId: "user-1", operationId: 1 },

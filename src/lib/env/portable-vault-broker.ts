@@ -48,6 +48,15 @@ export function resolvePortableVaultGrantConfig(
   const publicConfig = resolvePortableVaultBrokerPublicConfig(env);
   if (!publicConfig.enabled) return undefined;
 
+  const signatureAlgorithm = readEnv(env, "PORTABLE_VAULT_SIGNATURE_ALGORITHM") ?? "ES256";
+  if (signatureAlgorithm !== "ES256" && signatureAlgorithm !== "ML-DSA-65") {
+    throw new Error("Invalid PORTABLE_VAULT_SIGNATURE_ALGORITHM");
+  }
+  const postQuantum = signatureAlgorithm === "ML-DSA-65";
+  if (env.NEXT_PUBLIC_PORTABLE_VAULT_REQUIRE_HYBRID === "true" && !postQuantum) {
+    throw new Error("Hybrid portable vault unlock requires ML-DSA-65 grants and receipts");
+  }
+
   return {
     enabled: true as const,
     issuer: normalizedUrl(
@@ -64,14 +73,18 @@ export function resolvePortableVaultGrantConfig(
       max: 120,
     }),
     opaqueSubjectKey: required(env, "PORTABLE_VAULT_SUBJECT_KEY"),
-    grantPrivateJwkB64: required(env, "PORTABLE_VAULT_GRANT_PRIVATE_JWK_B64"),
+    signatureAlgorithm: postQuantum ? "ML-DSA-65" as const : "ES256" as const,
+    grantPrivateJwkB64: required(
+      env,
+      postQuantum ? "PORTABLE_VAULT_ML_DSA_GRANT_PRIVATE_JWK_B64" : "PORTABLE_VAULT_GRANT_PRIVATE_JWK_B64"
+    ),
     brokerReceiptIssuer: normalizedUrl(
       readEnv(env, "PORTABLE_VAULT_BROKER_RECEIPT_ISSUER") ?? publicConfig.brokerUrl,
       "PORTABLE_VAULT_BROKER_RECEIPT_ISSUER"
     ),
     brokerReceiptPublicJwksB64: required(
       env,
-      "PORTABLE_VAULT_BROKER_RECEIPT_PUBLIC_JWKS_B64"
+      postQuantum ? "PORTABLE_VAULT_ML_DSA_BROKER_RECEIPT_PUBLIC_JWKS_B64" : "PORTABLE_VAULT_BROKER_RECEIPT_PUBLIC_JWKS_B64"
     ),
   };
 }

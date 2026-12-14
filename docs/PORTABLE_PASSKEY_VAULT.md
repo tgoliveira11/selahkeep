@@ -82,3 +82,24 @@ npm run passkeys:cleanup -- --reopen-epoch --epoch-id '<uuid>'
 ```
 
 Never run `--execute` merely to discover counts. The default epoch command is dry-run.
+
+## Hybrid web unlock rollout
+
+Use Vault Core 1.9.0, Secure Auth 0.15.0, and Vault Broker 1.2.0.
+Set `PORTABLE_VAULT_SIGNATURE_ALGORITHM=ML-DSA-65` with a dedicated grant
+private key and matching broker receipt public keys. Stage the corresponding
+Broker app registration before rebuilding the web client with
+`NEXT_PUBLIC_PORTABLE_VAULT_REQUIRE_HYBRID=true`. This client requires native
+ML-KEM-768 and rejects a legacy broker seal. The Broker can enforce
+`requireHybridUnlock` server-side after all clients are compatible.
+Test enrollment, unlock, receipt finalization, revocation, and password
+recovery with an isolated account before enforcing the broker policy.
+
+Use a current Node.js 24 LTS runtime on the server.
+Outpost 2.1.1 supports ML-KEM-768 for queued email at rest. Use transition
+mode where existing plaintext queue records still need to be read, and switch
+to strict mode after verifying the queue and confirming the worker can open
+newly sealed emails. Delivery to the mail provider has its own transport.
+
+The hybrid profile covers the Broker unlock response. Account WebAuthn,
+OAuth, HTTPS, and legacy clients have separate cryptographic boundaries.
