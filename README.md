@@ -197,6 +197,7 @@ Email/password accounts are **unverified by default** until the user opens the l
 | Console debug | `console` | Logs links to server console; **never use in production** |
 | Local SMTP (Mailpit) | `smtp` | Real delivery to [Mailpit](http://localhost:8025) |
 | Staging / production | `smtp` | Brevo or other SMTP relay |
+| Production | `resend` | Outpost Resend transport for account email |
 
 **Console (quick local debug):**
 
@@ -236,7 +237,16 @@ EMAIL_FROM="SelahKeep <noreply@selahkeep.com>"
 APP_BASE_URL=https://your-staging-url
 ```
 
-For real sending, configure SPF/DKIM/DMARC on your domain per your provider. Never commit SMTP credentials.
+For Resend, verify the sending domain and set a sending-only `RESEND_API_KEY` as a
+production secret. Vercel production selects Resend when the secret is present and
+`EMAIL_PROVIDER` is unset. Set `EMAIL_PROVIDER=resend` to select it explicitly.
+The Vercel production default sender is `SelahKeep <noreply@selahkeep.com>`. Set
+`EMAIL_FROM` to override it and configure the public HTTPS `APP_BASE_URL`.
+Verification and reset links are submitted directly through the Outpost transport
+and are never written to the database queue. Disable Resend click tracking for the
+authentication sender so links stay on the application origin.
+
+For real sending, configure SPF/DKIM/DMARC on your domain per your provider. Never commit provider credentials.
 
 **Password policy:** set `AUTH_PASSWORD_MIN_LENGTH` (preferred) or `PASSWORD_MIN_LENGTH` in `.env.local`. The value is passed once into `@tgoliveira/secure-auth` through `buildSecureAuthConfigFromEnv` and exposed to all package password forms (register, reset, change password) via `SecureAuthUIProvider`. Default minimum length is **12** when unset. Do not hardcode password rules in local UI components.
 
@@ -301,7 +311,7 @@ See [`docs/VERCEL_ENVIRONMENT_VARIABLES.md`](./docs/VERCEL_ENVIRONMENT_VARIABLES
 **Production requirements:**
 
 - `DATABASE_URL`, `NEXTAUTH_SECRET`, `TWO_FACTOR_SECRET_ENCRYPTION_KEY`, `APP_BASE_URL`
-- `EMAIL_PROVIDER=smtp` with `EMAIL_FROM` — **never** `EMAIL_PROVIDER=console` in production
+- `EMAIL_PROVIDER=resend` or `EMAIL_PROVIDER=smtp` with a verified sender — **never** `EMAIL_PROVIDER=console` in production
 - OAuth callback URLs: `{APP_BASE_URL}/api/auth/callback/{provider}`
 - Run `npm run db:migrate` after pulling Kanban schema updates (`0016_note_kanban.sql`). Verify with `npm run db:check-kanban` if `/kanban` or `GET /api/kanban` returns 503 ("Kanban boards are not available yet").
 - Run `npm run db:migrate` after pulling vault admin schema updates (`0017_vault_admin_platform.sql`). Verify with `npm run db:check-vault-admin` if `/admin/vault/config` or `GET /api/vault/admin/config` fails on missing table.

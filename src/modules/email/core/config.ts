@@ -13,8 +13,12 @@ function isLocalSmtpHost(host: string): boolean {
 }
 
 export function getEmailConfig() {
-  const provider = (process.env.EMAIL_PROVIDER ?? "console") as EmailProvider;
-  const from = process.env.EMAIL_FROM ?? "noreply@localhost";
+  const defaultProvider = process.env.VERCEL_ENV === "production" && process.env.RESEND_API_KEY?.trim()
+    ? "resend"
+    : "console";
+  const provider = (process.env.EMAIL_PROVIDER ?? defaultProvider) as EmailProvider;
+  const from = process.env.EMAIL_FROM?.trim() || (provider === "resend" &&
+    process.env.VERCEL_ENV === "production" ? "SelahKeep <noreply@selahkeep.com>" : "noreply@localhost");
   const appBaseUrl =
     process.env.APP_BASE_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3001";
 
@@ -51,8 +55,8 @@ export function assertEmailDeliveryConfig(provider: EmailProvider): void {
     return;
   }
 
-  const from = process.env.EMAIL_FROM?.trim();
-  if (!from) {
+  const { from } = getEmailConfig();
+  if (from === "noreply@localhost" && !process.env.EMAIL_FROM?.trim()) {
     throw new Error("EMAIL_FROM is required when EMAIL_PROVIDER is not console");
   }
 

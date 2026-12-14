@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { ResendEmailProvider } from "@tgoliveira/outpost/adapters";
 import { safeLogger } from "@/lib/logger";
 import { assertEmailDeliveryConfig, getEmailConfig, type EmailProvider } from "./config";
 import { sendSmtpEmail } from "./smtp-provider";
@@ -20,10 +22,27 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
     case "smtp":
       await sendSmtpEmail(from, input);
       return;
-    case "resend":
+    case "resend": {
+      const apiKey = process.env.RESEND_API_KEY?.trim();
+      if (!apiKey) {
+        throw new Error("RESEND_API_KEY is required when EMAIL_PROVIDER=resend");
+      }
+
+      // Authentication links go straight to the transport without persisting their bearer tokens.
+      const transport = new ResendEmailProvider({ apiKey, from });
+      await transport.send({
+        id: randomUUID(),
+        to: input.to,
+        subject: input.subject,
+        body: { html: input.html, text: input.text },
+        headers: {},
+        metadata: {},
+      });
+      return;
+    }
     case "sendgrid":
       throw new Error(
-        `EMAIL_PROVIDER=${provider} is not implemented yet. Use EMAIL_PROVIDER=smtp or console.`
+        `EMAIL_PROVIDER=${provider} is not implemented yet. Use EMAIL_PROVIDER=resend, smtp, or console.`
       );
     default:
       throw new Error(`Unsupported EMAIL_PROVIDER: ${provider}`);

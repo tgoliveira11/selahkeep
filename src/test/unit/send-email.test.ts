@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { safeLogger } from "@/lib/logger";
 import { sendEmail } from "@/server/email/send-email";
 import * as smtpProvider from "@/modules/email/core/smtp-provider";
@@ -140,8 +140,41 @@ describe("sendEmail", () => {
     ).rejects.toThrow("Unsupported EMAIL_PROVIDER");
   });
 
-  it("rejects unimplemented resend provider", async () => {
+  describe("Resend transport", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("sends account messages through the Outpost adapter", async () => {
+      vi.stubEnv("EMAIL_PROVIDER", "resend");
+      vi.stubEnv("EMAIL_FROM", "SelahKeep <noreply@selahkeep.com>");
+      vi.stubEnv("RESEND_API_KEY", "test-only");
+      const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+        Response.json({ id: "provider-message" })
+      );
+      vi.stubGlobal("fetch", fetch);
+
+      await sendEmail({
+        to: "qa@example.com",
+        subject: "Verify your email",
+        html: "<p>Verify</p>",
+        text: "Verify",
+      });
+
+      expect(fetch).toHaveBeenCalledOnce();
+      const [url, request] = fetch.mock.calls[0]!;
+      expect(String(url)).toBe("https://api.resend.com/emails");
+      expect(JSON.parse(String(request?.body))).toMatchObject({
+        from: "SelahKeep <noreply@selahkeep.com>",
+        to: "qa@example.com",
+        subject: "Verify your email",
+        html: "<p>Verify</p>",
+        text: "Verify",
+      });
+    });
+  });
+
+  it("rejects Resend without a sending key", async () => {
     vi.stubEnv("EMAIL_PROVIDER", "resend");
+    vi.stubEnv("RESEND_API_KEY", "");
     await expect(
       sendEmail({
         to: "user@example.com",
@@ -149,7 +182,7 @@ describe("sendEmail", () => {
         html: "<p>Hello</p>",
         text: "Hello",
       })
-    ).rejects.toThrow("not implemented");
+    ).rejects.toThrow("RESEND_API_KEY is required");
   });
 
   it("rejects unimplemented sendgrid provider", async () => {
