@@ -32,10 +32,25 @@ describe("portable vault broker environment", () => {
       ttlSeconds: 60,
       opaqueSubjectKey: "opaque-subject-key",
       grantPrivateJwkB64: "private-jwk",
+      signatureAlgorithm: "ES256",
       brokerReceiptIssuer: "https://vault-broker-green.vercel.app",
       brokerReceiptPublicJwksB64: "public-jwks",
     });
     expect(isLegacyPasskeyPrfEnrollmentEnabled(env)).toBe(false);
+
+    const hybrid = { ...env, NEXT_PUBLIC_PORTABLE_VAULT_REQUIRE_HYBRID: "true" };
+    const origin = "https://www.selahkeep.com";
+    expect(() => resolvePortableVaultGrantConfig(hybrid, origin)).toThrow("requires ML-DSA-65");
+    expect(resolvePortableVaultGrantConfig({
+      ...hybrid,
+      PORTABLE_VAULT_SIGNATURE_ALGORITHM: "ML-DSA-65",
+      PORTABLE_VAULT_ML_DSA_GRANT_PRIVATE_JWK_B64: "pq-grant",
+      PORTABLE_VAULT_ML_DSA_BROKER_RECEIPT_PUBLIC_JWKS_B64: "pq-receipt",
+    }, origin)).toMatchObject({
+      signatureAlgorithm: "ML-DSA-65",
+      grantPrivateJwkB64: "pq-grant",
+      brokerReceiptPublicJwksB64: "pq-receipt",
+    });
   });
 
   it("requires secrets and HTTPS when enabled", () => {

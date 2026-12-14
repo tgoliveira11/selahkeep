@@ -1,5 +1,5 @@
 export function readEnv(
-  env: NodeJS.ProcessEnv,
+  env: Record<string, string | undefined>,
   key: string
 ): string | undefined {
   const value = env[key];

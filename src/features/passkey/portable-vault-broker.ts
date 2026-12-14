@@ -160,13 +160,17 @@ export async function unlockWithPortablePasskey(input: {
   if (!input.mapping.brokerEnvelopeId || input.mapping.state !== "active") {
     throw new Error("Portable vault mapping is not active");
   }
-  const session = await createPortableVaultBrokerUnlockSession();
+  const requireHybrid = process.env.NEXT_PUBLIC_PORTABLE_VAULT_REQUIRE_HYBRID === "true";
+  const session = await createPortableVaultBrokerUnlockSession(
+    requireHybrid ? { keyAgreement: "p256-ml-kem-768" } : undefined
+  );
   try {
     const grant = await requestPortableVaultGrant({
       action: "unlock",
       credentialDbId: input.mapping.credentialDbId,
       envelopeId: input.mapping.brokerEnvelopeId,
       ephemeralPublicKeyJwk: session.publicJwk,
+      ...(session.mlKemPublicKey ? { mlKemPublicKey: session.mlKemPublicKey } : {}),
     });
     const response = await callBroker(
       input.brokerUrl,
@@ -175,6 +179,7 @@ export async function unlockWithPortablePasskey(input: {
       {
         envelopeId: input.mapping.brokerEnvelopeId,
         ephemeralPublicJwk: session.publicJwk,
+        ...(session.mlKemPublicKey ? { mlKemPublicKey: session.mlKemPublicKey } : {}),
       }
     );
     if (!isPortableVaultBrokerUnlockResponse(response)) {
