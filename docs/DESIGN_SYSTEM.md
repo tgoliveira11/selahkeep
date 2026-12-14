@@ -21,7 +21,7 @@ hero screens (Notes, Editor + Dictate, Detail + Version history) are built in it
 
 ## 1. Foundations
 
-- **Typeface:** **Schibsted Grotesk** (400/500/600/700), loaded via `next/font`
+- **Typeface:** **Schibsted Grotesk** (400/500/600/700), bundled through Fontsource
   (self-hosted → no third-party request, CSP-safe), exposed as `--font-sans`.
   Headings use tight tracking (`-0.02em`); countdowns/numbers use `tabular-nums`.
 - **Shape:** tighter than before — `--radius: 0.625rem` (10px) for cards/inputs;
