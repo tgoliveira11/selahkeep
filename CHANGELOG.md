@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Enabled Resend account emails through the Outpost transport without storing authentication links in the outbox.
+
 - Added the enabled portable vault broker's exact validated HTTPS origin to CSP `connect-src`, so
   direct browser enrollment and unlock requests are allowed without broadening policy to paths,
   credentials, query strings, fragments, wildcards, or non-HTTPS sources.
