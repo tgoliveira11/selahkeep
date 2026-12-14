@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Upgraded Secure Auth to 0.14.0 and Outpost to 2.1.1. Added the additive Outpost webhook identity
+  migration and preserved authenticated SMTP submission using required STARTTLS.
+
 ### Fixed
 
 - Added the enabled portable vault broker's exact validated HTTPS origin to CSP `connect-src`, so

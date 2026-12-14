@@ -22,7 +22,7 @@ Product-owned vault layer. Account authentication (`@tgoliveira/secure-auth`) an
 ## Dependency
 
 ```json
-"@tgoliveira/vault-core": "^1.3.0"
+"@tgoliveira/vault-core": "1.8.1"
 ```
 
 Note encryption (title/body/metadata) remains in `src/lib/crypto-client/` — product-specific AAD fields beyond vault-core `VaultAadField`.

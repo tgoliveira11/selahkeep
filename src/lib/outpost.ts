@@ -17,12 +17,16 @@ import {
   getSmtpConfig,
 } from "@/lib/env/outpost-from-env";
 import { getEmailConfig } from "@/modules/email/core/config";
+import { createOutpostStartTlsProvider } from "@/modules/email/core/smtp-provider";
 
 function buildOutpostProviders(): OutpostTransport[] {
   const { provider, from } = getEmailConfig();
 
   if (provider === "smtp") {
     const smtp = getSmtpConfig();
+    if (!smtp.secure && smtp.user && smtp.password) {
+      return [createOutpostStartTlsProvider(from, smtp)];
+    }
     return [
       new SmtpEmailProvider({
         name: "smtp",

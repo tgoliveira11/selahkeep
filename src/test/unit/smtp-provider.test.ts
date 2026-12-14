@@ -21,6 +21,8 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
+import { createOutpostStartTlsProvider } from "@/modules/email/core/smtp-provider";
+
 import {
   createSmtpTransport,
   resetSmtpTransportCache,
@@ -58,7 +60,30 @@ describe("smtp provider", () => {
       host: "smtp-relay.brevo.com",
       port: 587,
       secure: false,
+      requireTLS: true,
       auth: { user: "login", pass: "secret" },
+    });
+  });
+
+  it("preserves the Outpost receipt and headers over authenticated STARTTLS", async () => {
+    const provider = createOutpostStartTlsProvider("noreply@example.com", {
+      host: "smtp.example.com", port: 587, secure: false, user: "login", password: "secret",
+    });
+    const message = {
+      id: "outbox-message",
+      to: "user@example.com",
+      subject: "Verification",
+      body: { text: "Check your account" },
+      headers: { "X-Outpost-Message-Id": "outbox-message" },
+      metadata: {},
+    } satisfies Parameters<typeof provider.send>[0];
+    await expect(provider.send(message)).resolves.toEqual({ providerMessageId: "test-id" });
+    expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({ requireTLS: true }));
+    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ headers: message.headers }));
+    sendMail.mockRejectedValueOnce({ responseCode: 550, message: "private SMTP response" });
+    await expect(provider.send(message)).rejects.toMatchObject({
+      errorClass: "permanent",
+      message: "SMTP server rejected the message",
     });
   });
 
