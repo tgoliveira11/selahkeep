@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Route account emails through the encrypted Outpost queue and use an authenticated retry worker.
+
 - Bundle Schibsted Grotesk with the app so production builds do not fetch Google Fonts.
 
 - Enabled Resend account emails through the Outpost transport without storing authentication links in the outbox.

@@ -40,6 +40,13 @@ Only the **Crypto Client Layer** may handle plaintext note title/body.
 
 React components must NOT import database clients, repositories, or ORM code.
 
+## Ecosystem email policy
+
+All email from applications in this ecosystem must be enqueued through Outpost.
+Application and authentication code must never call a mail provider or SMTP directly.
+Only Outpost transport adapters may call Resend, SMTP, or another delivery provider.
+Production Outpost must seal recipients and message bodies before persistence, including account verification and reset links.
+
 ## Deterministic private state
 
 Follow `docs/TDR_DETERMINISTIC_APPLICATION_STATE.md` for every private async flow:

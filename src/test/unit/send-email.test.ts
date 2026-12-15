@@ -1,199 +1,84 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { safeLogger } from "@/lib/logger";
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
+import { createOutpost, ML_KEM_768_SUITE } from "@tgoliveira/outpost";
+import { FakeEmailProvider } from "@tgoliveira/outpost/adapters";
+import { inMemoryRepositories } from "@tgoliveira/outpost/testing";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendEmail } from "@/server/email/send-email";
-import * as smtpProvider from "@/modules/email/core/smtp-provider";
 
-vi.mock("@/lib/logger", () => ({
-  safeLogger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-  },
-}));
+const { send, tickSend } = vi.hoisted(() => ({ send: vi.fn(), tickSend: vi.fn() }));
+vi.mock("@/lib/outpost", () => ({ getOutpost: () => ({ send, tickSend }) }));
+vi.mock("@/lib/logger", () => ({ safeLogger: { warn: vi.fn() } }));
 
-vi.mock("@/modules/email/core/smtp-provider", () => ({
-  sendSmtpEmail: vi.fn().mockResolvedValue(undefined),
-  resetSmtpTransportCache: vi.fn(),
-  createSmtpTransport: vi.fn(),
-}));
+const message = {
+  to: "qa@example.com",
+  subject: "Verify your account",
+  html: "<p>Verify</p>",
+  text: "https://selahkeep.com/verify-email?token=local-test-token",
+};
 
-describe("sendEmail", () => {
+describe("account email via Outpost", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubEnv("EMAIL_FROM", "noreply@localhost");
-    vi.stubEnv("APP_BASE_URL", "http://localhost:3001");
+    vi.resetAllMocks();
+    send.mockResolvedValue({ state: "queued" });
+    tickSend.mockResolvedValue({});
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("persists the email before invoking the worker and dedupes identical submissions", async () => {
+    await sendEmail(message);
+    await sendEmail(message);
+    expect(send).toHaveBeenCalledWith({ ...message, idempotencyKey: expect.stringMatching(/^account:[a-f0-9]{64}$/) });
+    expect(send.mock.calls[0]).toEqual(send.mock.calls[1]);
+    expect(send.mock.invocationCallOrder[0]).toBeLessThan(tickSend.mock.invocationCallOrder[0]!);
   });
 
-  describe("console adapter", () => {
-    beforeEach(() => {
-      vi.stubEnv("EMAIL_PROVIDER", "console");
-      vi.stubEnv("NODE_ENV", "test");
-    });
-
-    it("does not throw for console provider", async () => {
-      await expect(
-        sendEmail({
-          to: "user@example.com",
-          subject: "Test",
-          html: "<p>Hello</p>",
-          text: "Hello https://example.com/verify-email?token=secret",
-        })
-      ).resolves.toBeUndefined();
-    });
-
-    it("logs dev links only outside production", async () => {
-      vi.stubEnv("NODE_ENV", "development");
-      await sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello https://example.com/verify-email?token=secret",
-      });
-      expect(safeLogger.info).toHaveBeenCalledWith(
-        "Dev account email link (do not use in production logs)",
-        expect.objectContaining({ url: expect.stringContaining("verify-email") })
-      );
-    });
-
-    it("does not log dev links in production", async () => {
-      vi.stubEnv("NODE_ENV", "production");
-      vi.stubEnv("EMAIL_PROVIDER", "console");
-      await sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello https://example.com/verify-email?token=secret",
-      });
-      expect(safeLogger.info).not.toHaveBeenCalledWith(
-        "Dev account email link (do not use in production logs)",
-        expect.anything()
-      );
-    });
-
-    it("warns when console provider is used in production", async () => {
-      vi.stubEnv("NODE_ENV", "production");
-      vi.stubEnv("EMAIL_PROVIDER", "console");
-      await sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello",
-      });
-      expect(safeLogger.warn).toHaveBeenCalledWith(
-        "EMAIL_PROVIDER=console in production — emails are not delivered",
-        expect.any(Object)
-      );
-    });
+  it("leaves a durably queued message available for retries if the worker fails", async () => {
+    tickSend.mockRejectedValueOnce(new Error("temporary"));
+    await expect(sendEmail(message)).resolves.toBeUndefined();
+    expect(send).toHaveBeenCalledOnce();
   });
 
-  describe("smtp adapter", () => {
-    beforeEach(() => {
-      vi.stubEnv("EMAIL_PROVIDER", "smtp");
-      vi.stubEnv("SMTP_HOST", "localhost");
-      vi.stubEnv("SMTP_PORT", "1025");
-      vi.stubEnv("SMTP_SECURE", "false");
-      vi.stubEnv("EMAIL_FROM", "SelahKeep <noreply@localhost>");
-      vi.stubEnv("NODE_ENV", "production");
+  it("seals recipient and link before the Outpost worker sends them", async () => {
+    const generate = generateKeyPairSync as (algorithm: string) => {
+      publicKey: KeyObject;
+      privateKey: KeyObject;
+    };
+    const { publicKey, privateKey } = generate("ml-kem-768");
+    const repositories = inMemoryRepositories();
+    const provider = new FakeEmailProvider();
+    const outpost = createOutpost({
+      repositories,
+      providers: [provider],
+      recipientHmacKey: "isolated-test-recipient-key",
+      encryption: {
+        mode: "ml-kem-768",
+        activeKeyId: "qa",
+        encapsulationKey: { der: publicKey.export({ format: "der", type: "spki" }), encoding: "spki" },
+        decapsulationKeys: [{ keyId: "qa", privateKey: {
+          der: privateKey.export({ format: "der", type: "pkcs8" }), encoding: "pkcs8",
+        } }],
+      },
     });
+    send.mockImplementation(async input => {
+      const queued = await outpost.send(input);
+      const row = await repositories.outbox.findById(queued.id);
+      expect(row?.recipientSealed.alg).toBe(ML_KEM_768_SUITE);
+      expect(row?.bodySealed.alg).toBe(ML_KEM_768_SUITE);
+      expect(JSON.stringify(row)).not.toContain("local-test-token");
+      expect(JSON.stringify(row)).not.toContain(message.to);
+      expect(provider.sent).toHaveLength(0);
+      return queued;
+    });
+    tickSend.mockImplementation(() => outpost.tickSend());
 
-    it("delegates to SMTP provider with expected payload", async () => {
-      const input = {
-        to: "user@example.com",
-        subject: "Verify your email",
-        html: "<p>Verify</p>",
-        text: "Verify https://example.com/verify-email?token=opaque",
-      };
-      await sendEmail(input);
-      expect(smtpProvider.sendSmtpEmail).toHaveBeenCalledWith(
-        "SelahKeep <noreply@localhost>",
-        input
-      );
-    });
-
-    it("does not log email body or tokens via console adapter in smtp mode", async () => {
-      await sendEmail({
-        to: "user@example.com",
-        subject: "Reset",
-        html: "<p>secret-body</p>",
-        text: "secret https://example.com/reset-password?token=opaque-token",
-      });
-      expect(safeLogger.info).not.toHaveBeenCalledWith(
-        "Dev account email link (do not use in production logs)",
-        expect.anything()
-      );
-      expect(safeLogger.info).not.toHaveBeenCalledWith(
-        "Dev email (console adapter)",
-        expect.anything()
-      );
-    });
+    await sendEmail(message);
+    expect(provider.sent).toHaveLength(1);
   });
 
-  it("rejects unknown providers", async () => {
-    vi.stubEnv("EMAIL_PROVIDER", "unknown-provider");
-    await expect(
-      sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello",
-      })
-    ).rejects.toThrow("Unsupported EMAIL_PROVIDER");
-  });
-
-  describe("Resend transport", () => {
-    afterEach(() => vi.unstubAllGlobals());
-
-    it("sends account messages through the Outpost adapter", async () => {
-      vi.stubEnv("EMAIL_PROVIDER", "resend");
-      vi.stubEnv("EMAIL_FROM", "SelahKeep <noreply@selahkeep.com>");
-      vi.stubEnv("RESEND_API_KEY", "test-only");
-      const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
-        Response.json({ id: "provider-message" })
-      );
-      vi.stubGlobal("fetch", fetch);
-
-      await sendEmail({
-        to: "qa@example.com",
-        subject: "Verify your email",
-        html: "<p>Verify</p>",
-        text: "Verify",
-      });
-
-      expect(fetch).toHaveBeenCalledOnce();
-      const [url, request] = fetch.mock.calls[0]!;
-      expect(String(url)).toBe("https://api.resend.com/emails");
-      expect(JSON.parse(String(request?.body))).toMatchObject({
-        from: "SelahKeep <noreply@selahkeep.com>",
-        to: "qa@example.com",
-        subject: "Verify your email",
-        html: "<p>Verify</p>",
-        text: "Verify",
-      });
-    });
-  });
-
-  it("rejects Resend without a sending key", async () => {
-    vi.stubEnv("EMAIL_PROVIDER", "resend");
-    vi.stubEnv("RESEND_API_KEY", "");
-    await expect(
-      sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello",
-      })
-    ).rejects.toThrow("RESEND_API_KEY is required");
-  });
-
-  it("rejects unimplemented sendgrid provider", async () => {
-    vi.stubEnv("EMAIL_PROVIDER", "sendgrid");
-    await expect(
-      sendEmail({
-        to: "user@example.com",
-        subject: "Test",
-        html: "<p>Hello</p>",
-        text: "Hello",
-      })
-    ).rejects.toThrow("not implemented");
+  it("refuses plaintext production enqueue", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("OUTPOST_ENCRYPTION_MODE", "none");
+    await expect(sendEmail(message)).rejects.toThrow("requires strict Outpost encryption");
+    expect(send).not.toHaveBeenCalled();
   });
 });

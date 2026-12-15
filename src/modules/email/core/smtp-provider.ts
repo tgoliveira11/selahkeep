@@ -2,14 +2,6 @@ import nodemailer from "nodemailer";
 import { ProviderError, WebhookVerificationError, type EmailProvider } from "@tgoliveira/outpost";
 import type { Transporter } from "nodemailer";
 import { getSmtpConfig, type SmtpConfig } from "./config";
-import { safeLogger } from "@/lib/logger";
-import type { SendEmailInput } from "./send-email";
-
-let cachedTransport: Transporter | null = null;
-
-export function resetSmtpTransportCache(): void {
-  cachedTransport = null;
-}
 
 export function createSmtpTransport(config: SmtpConfig = getSmtpConfig()): Transporter {
   const auth =
@@ -56,31 +48,4 @@ export function createOutpostStartTlsProvider(from: string, config: SmtpConfig):
       throw new WebhookVerificationError("SMTP transport has no webhooks");
     },
   };
-}
-
-function getOrCreateTransport(): Transporter {
-  if (!cachedTransport) {
-    cachedTransport = createSmtpTransport();
-  }
-  return cachedTransport;
-}
-
-export async function sendSmtpEmail(
-  from: string,
-  input: SendEmailInput,
-  transport?: Transporter
-): Promise<void> {
-  const transporter = transport ?? getOrCreateTransport();
-  await transporter.sendMail({
-    from,
-    to: input.to,
-    subject: input.subject,
-    text: input.text,
-    html: input.html,
-  });
-
-  safeLogger.info("Email sent via SMTP", {
-    toDomain: input.to.split("@")[1] ?? "unknown",
-    subject: input.subject,
-  });
 }
