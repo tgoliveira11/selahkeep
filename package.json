@@ -29,7 +29,7 @@
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
     "@fontsource-variable/schibsted-grotesk": "5.3.1",
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "@scure/bip39": "^1.6.0",
     "@simplewebauthn/browser": "^13.1.0",
     "@simplewebauthn/server": "^13.1.1",
@@ -50,7 +50,7 @@
     "jspdf": "^4.2.1",
     "marked": "^18.0.5",
     "mediabunny": "^1.49.0",
-    "next": "16.2.11",
+    "next": "16.5.1",
     "next-auth": "4.24.15",
     "nodemailer": "^9.0.3",
     "otplib": "^13.4.1",
