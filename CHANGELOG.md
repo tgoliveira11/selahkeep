@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Keep portable passkey vault unlock available on browsers without native ML-KEM-768 through the Vault Core compatibility implementation. The Broker still requires hybrid v2.
+
 - Upgraded Secure Auth to 0.14.0 and Outpost to 2.1.1. Added the additive Outpost webhook identity
   migration and preserved authenticated SMTP submission using required STARTTLS.
 
