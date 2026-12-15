@@ -2,7 +2,9 @@
   "name": "letters-to-god",
   "version": "0.3.4",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev -p 3001",
     "predev": "node scripts/copy-ffmpeg.mjs",
@@ -35,7 +37,7 @@
     "@simplewebauthn/server": "^13.1.1",
     "@tgoliveira/outpost": "2.1.1",
     "@tgoliveira/secure-auth": "0.15.0",
-    "@tgoliveira/vault-core": "1.9.0",
+    "@tgoliveira/vault-core": "1.9.1",
     "@tiptap/extension-link": "^3.27.0",
     "@tiptap/extension-placeholder": "^3.27.0",
     "@tiptap/extension-task-item": "^3.27.0",
