@@ -242,3 +242,7 @@ See [`docs/VAULT_SESSION_SINGLE_SOURCE_OF_TRUTH_FIX.md`](./docs/VAULT_SESSION_SI
 - [`docs/THREAT_MODEL_Private_Letters_Vault.md`](./docs/THREAT_MODEL_Private_Letters_Vault.md)
 - [`docs/LGPD_BETA_GATES.md`](./docs/LGPD_BETA_GATES.md)
 - [`docs/BACKUP_RESTORE_POLICY.md`](./docs/BACKUP_RESTORE_POLICY.md)
+
+## Transactional email
+
+Secure Auth enqueues through Outpost. The encrypted outbox is the boundary between application code and the Resend or SMTP transport. Outpost workers own delivery and retries.

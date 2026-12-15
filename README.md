@@ -242,9 +242,12 @@ production secret. Vercel production selects Resend when the secret is present a
 `EMAIL_PROVIDER` is unset. Set `EMAIL_PROVIDER=resend` to select it explicitly.
 The Vercel production default sender is `SelahKeep <noreply@selahkeep.com>`. Set
 `EMAIL_FROM` to override it and configure the public HTTPS `APP_BASE_URL`.
-Verification and reset links are submitted directly through the Outpost transport
-and are never written to the database queue. Disable Resend click tracking for the
-authentication sender so links stay on the application origin.
+All email goes through Outpost. The application enqueues verification and reset emails,
+and the Outpost worker calls the provider. Production requires strict ML-KEM-768
+encryption of recipients and bodies before persistence. Configure
+`OUTPOST_ENCRYPTION_MODE=ml-kem-768`, a dedicated Outpost ML-KEM keypair and
+`CRON_SECRET` for the authenticated retry worker. Disable Resend click tracking
+for authentication links so the links stay on the application origin.
 
 For real sending, configure SPF/DKIM/DMARC on your domain per your provider. Never commit provider credentials.
 
