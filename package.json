@@ -31,7 +31,7 @@
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
     "@fontsource-variable/schibsted-grotesk": "5.3.1",
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "@scure/bip39": "^1.6.0",
     "@simplewebauthn/browser": "^13.1.0",
     "@simplewebauthn/server": "^13.1.1",
