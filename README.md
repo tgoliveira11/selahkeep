@@ -190,7 +190,7 @@ Email/password accounts are **unverified by default** until the user opens the l
 
 **Account deletion:** permanently removes your vault, all encrypted notes, vault envelopes, and passkey credentials. Warnings appear on `/settings/account` before deletion.
 
-**Email delivery** (account verification and password reset only — never private note content):
+**Email delivery** (account verification and password reset only — never private note content). The following settings describe the embedded route. See [central delivery](docs/CENTRAL_MAIL.md) for the opt-in Server route.
 
 | Mode | `EMAIL_PROVIDER` | Use |
 |------|------------------|-----|

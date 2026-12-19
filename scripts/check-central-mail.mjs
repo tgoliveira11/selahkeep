@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {existsSync, readFileSync} from "node:fs";
+import {join} from "node:path";
+
+const target=process.argv[2];
+assert(target,"Pass the stage directory as the sole argument");
+const read=path=>readFileSync(join(target,path),"utf8");
+const pkg=JSON.parse(read("package.json"));
+const routes=JSON.parse(read(".next/server/app-paths-manifest.json"));
+assert.equal(pkg.name,JSON.parse(readFileSync("package.json","utf8")).name);
+assert(!existsSync(join(target,".env")));
+assert(!existsSync(join(target,".vercel")));
+assert.match(read("src/lib/central-mail.ts"),/https:\/\/outpost-server\.vercel\.app\/api\/v1\/messages/);
+assert(!existsSync(join(target,"node_modules/@tgoliveira/outpost")));
+assert(!Object.hasOwn(pkg.dependencies,"@tgoliveira/outpost"));
+assert(!Object.keys(routes).some(r=>r.includes("/outpost")));
+assert(!JSON.parse(read("vercel.json")).crons.some(c=>c.path.includes("outpost")));
+const sender=read("src/modules/email/core/send-email.ts");
+assert.match(sender,/await submitCentralMail\("account", input\)/);
+assert.doesNotMatch(sender,/getOutpost|tickSend/);
+assert.match(sender,/ml-kem-768/);
+assert(routes["/admin/page"]);
+console.log("PASS central account profile with no embedded package, routes or cron");
