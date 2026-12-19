@@ -75,6 +75,20 @@ describe("account email via Outpost", () => {
     expect(provider.sent).toHaveLength(1);
   });
 
+  it("never falls back to local send after an uncertain central response", async () => {
+    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account");
+    vi.stubEnv("OUTPOST_SERVER_KEY", "sa_" + "a".repeat(32));
+    vi.stubEnv("OUTPOST_EVENT_KEY", "b".repeat(32));
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Error("lost response")));
+    try {
+      await expect(sendEmail(message)).rejects.toThrow("Central mail submission unavailable");
+      expect(send).not.toHaveBeenCalled();
+      expect(tickSend).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("refuses plaintext production enqueue", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("OUTPOST_ENCRYPTION_MODE", "none");

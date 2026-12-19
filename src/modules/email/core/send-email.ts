@@ -1,3 +1,4 @@
+import { submitCentralMail, usesCentralMail } from "@/lib/central-mail";
 import { createHmac } from "node:crypto";
 import { buildOutpostEnvConfig } from "@/lib/env/outpost-from-env";
 import { getOutpost } from "@/lib/outpost";
@@ -15,6 +16,7 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
     process.env.OUTPOST_ENCRYPTION_MODE !== "ml-kem-768") {
     throw new Error("Production account email requires strict Outpost encryption");
   }
+  if (usesCentralMail("account")) return submitCentralMail("account", input);
   const { recipientHmacKey } = buildOutpostEnvConfig();
   const idempotencyKey = createHmac("sha256", recipientHmacKey)
     .update(JSON.stringify([input.to, input.subject, input.text, input.html]))
