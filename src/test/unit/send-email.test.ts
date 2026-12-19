@@ -89,6 +89,36 @@ describe("account email via Outpost", () => {
     }
   });
 
+  it("keeps links local and limits central submission to owner notices before any attempt", async () => {
+    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account-canary");
+    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", message.to);
+    vi.stubEnv("OUTPOST_SERVER_KEY", "sa_" + "a".repeat(32));
+    vi.stubEnv("OUTPOST_EVENT_KEY", "b".repeat(32));
+    const request = vi.fn().mockRejectedValue(new Error("lost receipt"));
+    vi.stubGlobal("fetch", request);
+    const notice = { ...message, subject: "New sign-in to SelahKeep", html: "<p>Sign-in detected</p>", text: "Sign-in detected" };
+    try {
+      const local = [
+        message,
+        { ...notice, subject: "Sign in to SelahKeep" },
+        { ...notice, subject: "Reset your password — SelahKeep" },
+        { ...notice, to: "other@example.com" },
+        { ...notice, html: '<a href="https://www.selahkeep.com/">Action</a>' },
+        { ...notice, html: "<p>https&#58;&#47;&#47;example.invalid</p>" },
+        { ...notice, text: "https%3A%2F%2Fexample.invalid" },
+        { ...notice, text: message.text },
+      ];
+      for (const item of local) await sendEmail(item);
+      expect(request).not.toHaveBeenCalled();
+      await expect(sendEmail(notice)).rejects.toThrow("Central mail submission unavailable");
+      expect(request).toHaveBeenCalledOnce();
+      expect(send).toHaveBeenCalledTimes(local.length);
+      expect(tickSend).toHaveBeenCalledTimes(local.length);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("refuses plaintext production enqueue", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("OUTPOST_ENCRYPTION_MODE", "none");
