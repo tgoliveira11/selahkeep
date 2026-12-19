@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import {
-  OUTPOST_HUB_LINKS,
   SECURE_AUTH_HUB_LINKS,
   VAULT_HUB_LINKS,
 } from "@/lib/admin/admin-hub-links";
@@ -39,28 +38,20 @@ import { AdminOverviewPage } from "@/components/admin-overview-page";
 
 describe("AdminNav", () => {
   it("links secure-auth admin sections under AUTH_ADMIN_PATH", () => {
-    render(<AdminNav outpostAdminBase="/admin/outpost" vaultAdminBase="/admin/vault" />);
+    render(<AdminNav vaultAdminBase="/admin/vault" />);
 
     expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/admin");
     expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute("href", "/admin/users");
     expect(screen.getByRole("link", { name: "Config" })).toHaveAttribute("href", "/admin/config");
   });
 
-  it("links Outpost sections under OUTPOST_ADMIN_PATH", () => {
-    render(<AdminNav outpostAdminBase="/admin/outpost" vaultAdminBase="/admin/vault" />);
-
-    expect(screen.getByRole("link", { name: "Outpost" })).toHaveAttribute(
-      "href",
-      "/admin/outpost"
-    );
-    expect(screen.getByRole("link", { name: "Email queue" })).toHaveAttribute(
-      "href",
-      "/admin/outpost/queue"
-    );
+  it("omits retired mail controls", () => {
+    render(<AdminNav vaultAdminBase="/admin/vault" />);
+    expect(screen.queryByRole("link", { name: /Outpost|Email queue/ })).toBeNull();
   });
 
   it("links all Vault admin sections under VAULT_ADMIN_PATH", () => {
-    render(<AdminNav outpostAdminBase="/admin/outpost" vaultAdminBase="/admin/vault" />);
+    render(<AdminNav vaultAdminBase="/admin/vault" />);
 
     expect(screen.getByRole("link", { name: "Vault" })).toHaveAttribute("href", "/admin/vault");
 
@@ -77,12 +68,11 @@ describe("AdminNav", () => {
 describe("AdminOverviewPage", () => {
   it("lists every admin hub link from the header menu", () => {
     render(
-      <AdminOverviewPage outpostAdminBase="/admin/outpost" vaultAdminBase="/admin/vault" />
+      <AdminOverviewPage vaultAdminBase="/admin/vault" />
     );
 
     const expectedHrefs = [
       ...SECURE_AUTH_HUB_LINKS.map((link) => `/admin${link.suffix}`),
-      ...OUTPOST_HUB_LINKS.map((link) => `/admin/outpost${link.suffix}`),
       ...VAULT_HUB_LINKS.map((link) => `/admin/vault${link.suffix}`),
     ];
 

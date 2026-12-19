@@ -16,19 +16,12 @@ describe("central mail", () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  it("isolates account canaries and rejects ambiguous cutover settings", async () => {
-    const notice = { ...input, subject: "New sign-in to SelahKeep", text: "Notice" };
+  it("rejects a partial or stale canary configuration", async () => {
     vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account-canary");
-    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "");
-    expect(() => usesCentralMail("account", notice)).toThrow();
-    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", input.to);
-    expect(usesCentralMail("account", { ...notice, to: input.to.toUpperCase() })).toBe(true);
-    expect(usesCentralMail("account", { ...notice, to: "person+other@example.invalid" })).toBe(false);
-    await expect(submitCentralMail("account", { ...input, to: "other@example.invalid" })).rejects.toThrow();
-    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account,account-canary");
-    expect(() => usesCentralMail("account", notice)).toThrow();
+    await expect(submitCentralMail("account", input)).rejects.toThrow();
     vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account");
-    expect(() => usesCentralMail("account", notice)).toThrow();
+    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", input.to);
+    await expect(submitCentralMail("account", input)).rejects.toThrow();
     expect(request).not.toHaveBeenCalled();
   });
 

@@ -27,7 +27,7 @@ describe("require-platform-admin", () => {
     expect(isPlatformAdminUser({ email: "user@example.com", role: "user" })).toBe(false);
   });
 
-  it("names forbidden errors for outpost admin handlers", () => {
+  it("names forbidden errors for platform admin handlers", () => {
     const error = new AdminForbiddenError();
     expect(error.name).toBe("AdminForbiddenError");
   });

@@ -31,22 +31,15 @@ Local `drizzle-kit` (`npm run db:migrate`) reads `DATABASE_URL` from `.env.local
 | `NEXTAUTH_SECRET` | **Required** | Production, Preview | `<generated-secret>` | `buildSecureAuthConfigFromEnv`, `src/proxy.ts`, session/login hashing | NextAuth JWT signing and app security peppers | Generate: `openssl rand -base64 32`. No `AUTH_SECRET` variable is used in this repo. |
 | `TWO_FACTOR_SECRET_ENCRYPTION_KEY` | **Required** | Production, Preview | `<generated-secret>` | `buildSecureAuthConfigFromEnv`, TOTP/backup-code crypto | Encrypt TOTP secrets at rest | Generate: `openssl rand -base64 32`. Required even if no user enables 2FA — `secureAuth` fails to initialize without it. Key is SHA-256 hashed before use (any non-empty string works; use a strong random value). |
 | `APP_BASE_URL` | **Required** | Production, Preview | `https://www.selahkeep.com` | `buildSecureAuthConfigFromEnv`, email links, OAuth redirects | Canonical public origin (no trailing slash) | Must match the browser URL users visit. Wrong value breaks email links, OAuth callbacks, and WebAuthn. Legacy fallback: `NEXTAUTH_URL`. Default if unset: `http://localhost:3001` (wrong for Vercel). |
-| `EMAIL_PROVIDER` | **Required** (not `console`) | Production | `smtp` | `src/modules/email/core/*` | Email delivery mode | **`Do not use `EMAIL_PROVIDER=console` in production.** Console only logs; no delivery. `resend` and `sendgrid` are recognized but **not implemented** — use `smtp`. |
-| `EMAIL_FROM` | **Required** when `EMAIL_PROVIDER≠console` | Production, Preview | `SelahKeep <noreply@selahkeep.com>` | `secureAuth` email config, `sendEmail()` | SMTP From header | Required for non-console providers (`assertEmailDeliveryConfig`). |
+| `EMAIL_FROM` | Optional | Production | Verified sender address | Secure Auth | Sender hint | Delivery uses the Outpost Server project policy. |
 
 ---
 
 ## Required when feature is enabled
 
-### SMTP email (`EMAIL_PROVIDER=smtp`)
+### Outpost Server
 
-| Variable | Required? | Environments | Example value | Used by | Purpose | Notes |
-|----------|-----------|--------------|---------------|---------|---------|-------|
-| `SMTP_HOST` | **Required** if `smtp` | Production, Preview | `smtp-relay.brevo.com` | `getSmtpConfig()` | SMTP server hostname | Throws if missing when provider is `smtp`. |
-| `SMTP_PORT` | Optional | Production, Preview | `587` | `getSmtpConfig()` | SMTP port | Default `587` if unset. |
-| `SMTP_SECURE` | Optional | Production, Preview | `false` | `getSmtpConfig()` | TLS mode | Set `true` for typical port `465`. |
-| `SMTP_USER` | **Required** for remote hosts | Production | `<smtp-login>` | `getSmtpConfig()` | SMTP auth user | Not required for `localhost` / `127.0.0.1` (Mailpit). |
-| `SMTP_PASSWORD` | **Required** for remote hosts | Production | `<smtp-password>` | `getSmtpConfig()` | SMTP auth password | Not required for local Mailpit. |
+Configure `OUTPOST_CENTRAL_STREAMS=account`, `OUTPOST_ENCRYPTION_MODE=ml-kem-768` and sensitive `OUTPOST_SERVER_KEY` and `OUTPOST_EVENT_KEY` in production only. Remove `OUTPOST_ACCOUNT_CANARY` before switching. Follow the [release checks](CENTRAL_MAIL.md).
 
 ### Google OAuth
 
@@ -147,7 +140,7 @@ paste their decoded values into documentation, logs, tickets, or client-visible 
 |----------|-----------|--------------|---------------|---------|---------|-------|
 | `EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN` | Optional | Production, Preview | `false` | secure-auth | Block sign-in until email verified | Default `false`. Legacy: `AUTH_REQUIRE_EMAIL_VERIFICATION_BEFORE_SIGN_IN`. |
 
-When `true`, working SMTP (`EMAIL_PROVIDER=smtp`) is effectively required.
+When `true`, working Outpost Server delivery is effectively required.
 
 ---
 
@@ -182,10 +175,6 @@ When `true`, working SMTP (`EMAIL_PROVIDER=smtp`) is effectively required.
 | `AUTH_ADMIN_PATH` | Optional | All | `/admin` | secure-auth UI paths | Admin panel URL prefix | Default `/admin`. |
 | `ADMIN_BOOTSTRAP_EMAIL` | Optional | Production | `tgoliveira11@gmail.com` | secure-auth + app bootstrap | Grant admin access to this account | App promotes this email to `role=admin` on `/admin` load and before secure-auth admin APIs (idempotent). Package bootstrap also promotes when no admin exists yet. |
 | `AUTH_ADMIN_CONFIG_CACHE_TTL_SECONDS` | Optional | All | `60` | secure-auth admin | In-memory config override cache TTL | `0` disables cache. |
-| `OUTPOST_ADMIN_ENABLED` | Optional | Production, Preview | `true` | outpost admin + routes | Enable `/admin/outpost` and `/api/outpost/admin/*` | Defaults to `AUTH_ADMIN_ENABLED` when unset. |
-| `OUTPOST_ADMIN_PATH` | Optional | All | `/admin/outpost` | Outpost UI paths | Outpost admin panel URL prefix | Used by `OutpostUIProvider`. |
-| `OUTPOST_RECIPIENT_HMAC_KEY` | Recommended | Production | *(secret)* | `createOutpost` | HMAC key for recipient hashing / suppression | ≥16 bytes entropy; required for production outbox. Falls back to `NEXTAUTH_SECRET` in dev only. |
-| `OUTPOST_ADMIN_CONFIG_CACHE_TTL_SECONDS` | Optional | All | `60` | outpost admin config service | Config override cache TTL | `0` disables cache. |
 | `AUTH_ACCOUNT_LOCKOUT_ENABLED` | Optional | All | `false` | secure-auth + `/admin/locks` | Progressive login lockout | Requires migration `0014_secure_auth_admin_platform.sql`. |
 | `AUTH_INVITES_ENABLED` | Optional | All | `false` | secure-auth + admin waitlist/invites | Invite / waitlist system | Enable for waitlist and invite admin pages. |
 | `AUTH_INVITES_REQUIRE_APPROVAL` | Optional | All | `false` | secure-auth | New users start as pending | Admin approves via `/admin/waitlist`. |
@@ -258,7 +247,7 @@ Mapped in `src/lib/config/vault-password-policy.ts` and passed explicitly to `Pa
 | Variable | Required? | Environments | Example value | Used by | Purpose | Notes |
 |----------|-----------|--------------|---------------|---------|---------|-------|
 | `AUTH_COOKIE_SECURE` | Optional | Production | `true` | secure-auth | Secure session cookies | Unset → `true` when `NODE_ENV=production`. |
-| `EMAIL_VERIFICATION_SEND_ON_REGISTER` | Optional | Production | `true` | secure-auth | Send verification email on register | Default `true`. Needs working SMTP if users must verify. |
+| `EMAIL_VERIFICATION_SEND_ON_REGISTER` | Optional | Production | `true` | secure-auth | Send verification email on register | Default `true`. Needs working Outpost Server delivery if users must verify. |
 | `AUTH_TRACE` | Optional | Never in prod | `false` | secure-auth | Auth debug trace | Default `false`. |
 | `ENABLE_API_DOCS` | Optional | Production | `false` | `src/app/api-docs/page.tsx` | Expose `/api-docs` Swagger UI | Disabled in production unless `true`. |
 
@@ -270,7 +259,6 @@ Mapped in `src/lib/config/vault-password-policy.ts` and passed explicitly to `Pa
 |----------|----------------|-------|
 | `.env.local` file | **Local-only** | Used by local dev and Drizzle CLI via `loadEnvFiles()`. Vercel injects env vars from the dashboard instead. |
 | `TEST_*` (e.g. vitest) | **Do not set** | Test-only; set in `src/test/setup.ts`. |
-| `EMAIL_PROVIDER=console` | **Do not set in production** | Allowed locally; warns in production and does not deliver mail. |
 
 ---
 
@@ -307,13 +295,7 @@ DATABASE_URL=<postgresql-connection-string>
 NEXTAUTH_SECRET=<openssl rand -base64 32>
 TWO_FACTOR_SECRET_ENCRYPTION_KEY=<openssl rand -base64 32>
 APP_BASE_URL=https://www.selahkeep.com
-EMAIL_PROVIDER=smtp
 EMAIL_FROM=SelahKeep <noreply@selahkeep.com>
-SMTP_HOST=<smtp-host>
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=<smtp-user>
-SMTP_PASSWORD=<smtp-password>
 WEBAUTHN_RP_ID=selahkeep.com
 WEBAUTHN_ORIGIN=https://www.selahkeep.com
 AUTH_RATE_LIMIT_STORE=postgres
@@ -329,7 +311,7 @@ Add OAuth variables only for providers you enable. Run database migrations again
 
 | Check | Status |
 |-------|--------|
-| `npm install` without `--legacy-peer-deps` | Passes (`nodemailer@9.x` satisfies Outpost peer; `next-auth` uses project override) |
+| `npm install` without `--legacy-peer-deps` | Passes (`nodemailer@9.x` satisfies the project override for `next-auth`) |
 | `package-lock.json` committed | Yes |
 | No `file:` or tarball auth dependency | `@tgoliveira/secure-auth@0.5.0` from npm registry |
 | Private registry | Public npm scope `@tgoliveira` — no extra `.npmrc` required for Vercel |
@@ -366,6 +348,5 @@ Expect `{ "ok": true, "package": "@tgoliveira/secure-auth", "version": "0.5.0" }
 |-------|-------|
 | Production domain | `https://www.selahkeep.com`; the apex domain redirects to this canonical host. |
 | Preview `APP_BASE_URL` | Must match each preview URL or auth/email/passkeys will break unless you use a fixed staging domain. |
-| `resend` / `sendgrid` | Listed in `EmailProvider` type but throw at runtime — **not supported** yet. |
 | Apple Sign In | Only `AUTH_APPLE_CLIENT_ID` + `AUTH_APPLE_CLIENT_SECRET` are wired; generating the Apple JWT secret is external to this repo. |
 | Session env duplication | `AUTH_SESSION_MAX_AGE_SECONDS` (secure-auth) vs `NEXTAUTH_SESSION_MAX_AGE` (legacy product helper) — prefer `AUTH_*` for new deploys. |

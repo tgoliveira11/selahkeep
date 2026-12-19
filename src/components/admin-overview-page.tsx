@@ -10,7 +10,6 @@ import {
   useUiPaths,
 } from "@tgoliveira/secure-auth/react";
 import {
-  OUTPOST_HUB_LINKS,
   SECURE_AUTH_HUB_LINKS,
   VAULT_HUB_LINKS,
   type AdminHubLink,
@@ -56,10 +55,8 @@ function AdminHubSection({
 }
 
 export function AdminOverviewPage({
-  outpostAdminBase,
   vaultAdminBase,
 }: {
-  outpostAdminBase: string;
   vaultAdminBase: string;
 }) {
   const resolved = useUiPaths();
@@ -70,7 +67,7 @@ export function AdminOverviewPage({
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">Admin</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Platform administration for account auth, Outpost email, and vault configuration.
+          Platform administration for account auth and vault configuration.
         </p>
       </div>
 
@@ -79,13 +76,6 @@ export function AdminOverviewPage({
         description="Users, registration, locks, API keys, and secure-auth runtime config."
         base={secureAuthBase}
         links={SECURE_AUTH_HUB_LINKS}
-      />
-
-      <AdminHubSection
-        title="Outpost"
-        description="Transactional email queue, worker, config overrides, and observability."
-        base={outpostAdminBase}
-        links={OUTPOST_HUB_LINKS}
       />
 
       <AdminHubSection

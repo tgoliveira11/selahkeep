@@ -11,7 +11,7 @@ export const SECURE_AUTH_HUB_LINKS: AdminHubLink[] = [
   {
     key: "overview",
     label: "Overview",
-    description: "Admin home — account auth, Outpost email, and vault configuration.",
+    description: "Admin home — account auth and vault configuration.",
     suffix: "",
   },
   {
@@ -52,33 +52,6 @@ export const SECURE_AUTH_HUB_LINKS: AdminHubLink[] = [
   },
 ];
 
-export const OUTPOST_HUB_LINKS: AdminHubLink[] = [
-  {
-    key: "outpost",
-    label: "Outpost",
-    description: "Transactional email outbox overview.",
-    suffix: "",
-  },
-  {
-    key: "queue",
-    label: "Email queue",
-    description: "Inspect queued messages and run the send worker manually.",
-    suffix: "/queue",
-  },
-  {
-    key: "config",
-    label: "Email config",
-    description: "View and override Outpost runtime settings.",
-    suffix: "/config",
-  },
-  {
-    key: "observability",
-    label: "Observability",
-    description: "Queue depth, worker activity, and OpenTelemetry metric catalog.",
-    suffix: "/observability",
-  },
-];
-
 export const VAULT_SECTION_SUFFIX = {
   config: "/config",
   envTemplate: "/env-template",
@@ -110,5 +83,5 @@ export function toNavItems(links: AdminHubLink[]): { suffix: string; label: stri
 }
 
 export const SECURE_AUTH_NAV_ITEMS = toNavItems(SECURE_AUTH_HUB_LINKS);
-export const OUTPOST_NAV_ITEMS = toNavItems(OUTPOST_HUB_LINKS);
+
 export const VAULT_NAV_ITEMS = toNavItems(VAULT_HUB_LINKS);

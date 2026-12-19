@@ -35,7 +35,6 @@
     "@scure/bip39": "^1.6.0",
     "@simplewebauthn/browser": "^13.1.0",
     "@simplewebauthn/server": "^13.1.1",
-    "@tgoliveira/outpost": "2.1.1",
     "@tgoliveira/secure-auth": "0.15.0",
     "@tgoliveira/vault-core": "1.9.1",
     "@tiptap/extension-link": "^3.27.0",
