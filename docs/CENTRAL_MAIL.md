@@ -32,3 +32,7 @@ node scripts/check-central-mail.mjs "$stage"
 The build and route checks are offline evidence only. They do not establish live acceptance, provider delivery, drain or permission to delete data.
 
 The generated profile removes the embedded dependency, admin widgets, cron and queue routes. The sender requires strict encryption and central admission. The regular release installation must still provision the application's Swagger and FFmpeg assets using its reviewed package scripts.
+
+## Account canary
+
+For a restricted first release set OUTPOST_CENTRAL_STREAMS=account-canary and OUTPOST_ACCOUNT_CANARY to the single lowercase owner address in production. The application selects a transport before submission. Other accounts continue through the embedded route. A central error never falls back to local dispatch. Keep the Server eligibility restriction independent. Verify the exact address and the active policy before promotion. Remove OUTPOST_ACCOUNT_CANARY and switch to account together only after ordinary enrollment and observation pass. Do not use the retirement profile for this stage.

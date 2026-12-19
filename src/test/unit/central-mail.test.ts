@@ -16,6 +16,21 @@ describe("central mail", () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
+  it("isolates account canaries and rejects ambiguous cutover settings", async () => {
+    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account-canary");
+    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "");
+    expect(() => usesCentralMail("account", input.to)).toThrow();
+    vi.stubEnv("OUTPOST_ACCOUNT_CANARY", input.to);
+    expect(usesCentralMail("account", input.to.toUpperCase())).toBe(true);
+    expect(usesCentralMail("account", "person+other@example.invalid")).toBe(false);
+    await expect(submitCentralMail("account", { ...input, to: "other@example.invalid" })).rejects.toThrow();
+    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account,account-canary");
+    expect(() => usesCentralMail("account", input.to)).toThrow();
+    vi.stubEnv("OUTPOST_CENTRAL_STREAMS", "account");
+    expect(() => usesCentralMail("account", input.to)).toThrow();
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("accepts durable admission and a duplicate with the same opaque occurrence", async () => {
     request.mockResolvedValueOnce(Response.json({ ...headers, state: "queued" }, { status: 202 }))
       .mockResolvedValueOnce(Response.json({ ...headers, deduplicated: true }));

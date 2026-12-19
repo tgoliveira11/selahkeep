@@ -16,7 +16,7 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
     process.env.OUTPOST_ENCRYPTION_MODE !== "ml-kem-768") {
     throw new Error("Production account email requires strict Outpost encryption");
   }
-  if (usesCentralMail("account")) return submitCentralMail("account", input);
+  if (usesCentralMail("account", input.to)) return submitCentralMail("account", input);
   const { recipientHmacKey } = buildOutpostEnvConfig();
   const idempotencyKey = createHmac("sha256", recipientHmacKey)
     .update(JSON.stringify([input.to, input.subject, input.text, input.html]))
