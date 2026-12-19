@@ -190,66 +190,7 @@ Email/password accounts are **unverified by default** until the user opens the l
 
 **Account deletion:** permanently removes your vault, all encrypted notes, vault envelopes, and passkey credentials. Warnings appear on `/settings/account` before deletion.
 
-**Email delivery** (account verification and password reset only — never private note content). The following settings describe the embedded route. See [central delivery](docs/CENTRAL_MAIL.md) for the opt-in Server route.
-
-| Mode | `EMAIL_PROVIDER` | Use |
-|------|------------------|-----|
-| Console debug | `console` | Logs links to server console; **never use in production** |
-| Local SMTP (Mailpit) | `smtp` | Real delivery to [Mailpit](http://localhost:8025) |
-| Staging / production | `smtp` | Brevo or other SMTP relay |
-| Production | `resend` | Outpost Resend transport for account email |
-
-**Console (quick local debug):**
-
-```bash
-EMAIL_PROVIDER=console
-EMAIL_FROM=noreply@localhost
-APP_BASE_URL=http://localhost:3001
-```
-
-**Mailpit (local real SMTP):**
-
-```bash
-docker compose up -d mailpit   # SMTP :1025, UI http://localhost:8025
-```
-
-```env
-EMAIL_PROVIDER=smtp
-SMTP_HOST=localhost
-SMTP_PORT=1025
-SMTP_SECURE=false
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM="SelahKeep <noreply@localhost>"
-APP_BASE_URL=http://localhost:3001
-```
-
-**Brevo SMTP (staging example — do not commit credentials):**
-
-```env
-EMAIL_PROVIDER=smtp
-SMTP_HOST=smtp-relay.brevo.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=<brevo-smtp-login>
-SMTP_PASSWORD=<brevo-smtp-key>
-EMAIL_FROM="SelahKeep <noreply@selahkeep.com>"
-APP_BASE_URL=https://your-staging-url
-```
-
-For Resend, verify the sending domain and set a sending-only `RESEND_API_KEY` as a
-production secret. Vercel production selects Resend when the secret is present and
-`EMAIL_PROVIDER` is unset. Set `EMAIL_PROVIDER=resend` to select it explicitly.
-The Vercel production default sender is `SelahKeep <noreply@selahkeep.com>`. Set
-`EMAIL_FROM` to override it and configure the public HTTPS `APP_BASE_URL`.
-All email goes through Outpost. The application enqueues verification and reset emails,
-and the Outpost worker calls the provider. Production requires strict ML-KEM-768
-encryption of recipients and bodies before persistence. Configure
-`OUTPOST_ENCRYPTION_MODE=ml-kem-768`, a dedicated Outpost ML-KEM keypair and
-`CRON_SECRET` for the authenticated retry worker. Disable Resend click tracking
-for authentication links so the links stay on the application origin.
-
-For real sending, configure SPF/DKIM/DMARC on your domain per your provider. Never commit provider credentials.
+**Email delivery** uses [Outpost Server](docs/CENTRAL_MAIL.md) for account events. Private note content never enters this flow. The application has no local email queue, worker, provider credentials or email admin surface. Keep production credentials out of local and preview builds.
 
 **Password policy:** set `AUTH_PASSWORD_MIN_LENGTH` (preferred) or `PASSWORD_MIN_LENGTH` in `.env.local`. The value is passed once into `@tgoliveira/secure-auth` through `buildSecureAuthConfigFromEnv` and exposed to all package password forms (register, reset, change password) via `SecureAuthUIProvider`. Default minimum length is **12** when unset. Do not hardcode password rules in local UI components.
 
@@ -314,7 +255,7 @@ See [`docs/VERCEL_ENVIRONMENT_VARIABLES.md`](./docs/VERCEL_ENVIRONMENT_VARIABLES
 **Production requirements:**
 
 - `DATABASE_URL`, `NEXTAUTH_SECRET`, `TWO_FACTOR_SECRET_ENCRYPTION_KEY`, `APP_BASE_URL`
-- `EMAIL_PROVIDER=resend` or `EMAIL_PROVIDER=smtp` with a verified sender — **never** `EMAIL_PROVIDER=console` in production
+- Configure [Outpost Server](docs/CENTRAL_MAIL.md) before enabling account traffic.
 - OAuth callback URLs: `{APP_BASE_URL}/api/auth/callback/{provider}`
 - Run `npm run db:migrate` after pulling Kanban schema updates (`0016_note_kanban.sql`). Verify with `npm run db:check-kanban` if `/kanban` or `GET /api/kanban` returns 503 ("Kanban boards are not available yet").
 - Run `npm run db:migrate` after pulling vault admin schema updates (`0017_vault_admin_platform.sql`). Verify with `npm run db:check-vault-admin` if `/admin/vault/config` or `GET /api/vault/admin/config` fails on missing table.
@@ -340,10 +281,7 @@ See [`docs/VERCEL_ENVIRONMENT_VARIABLES.md`](./docs/VERCEL_ENVIRONMENT_VARIABLES
 
 ### Shared package upgrades
 
-SelahKeep uses Secure Auth 0.14.0, Outpost 2.1.1, and Vault Core 1.8.1. Apply migration
-`0025_outpost_webhook_identity.sql` before deploying Outpost 2.1.1. It adds nullable webhook
-metadata and an index. Existing queued mail is preserved. Authenticated SMTP with
-`SMTP_SECURE=false` uses required STARTTLS. Set `SMTP_SECURE=true` for implicit TLS.
+SelahKeep uses Secure Auth 0.15.0 and Vault Core 1.9.1. Preserve historical mail migrations and records. No embedded mail transport is installed.
 
 ## Testing
 

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Button, useUiPaths } from "@tgoliveira/secure-auth/react";
 import {
-  OUTPOST_NAV_ITEMS,
   SECURE_AUTH_NAV_ITEMS,
   VAULT_NAV_ITEMS,
 } from "@/lib/admin/admin-hub-links";
@@ -41,10 +40,8 @@ function NavSection({
 }
 
 export function AdminNav({
-  outpostAdminBase,
   vaultAdminBase,
 }: {
-  outpostAdminBase: string;
   vaultAdminBase: string;
 }) {
   const resolved = useUiPaths();
@@ -66,8 +63,6 @@ export function AdminNav({
         <div className="h-5 w-px shrink-0 bg-[var(--border)]" />
         <nav className="flex flex-1 items-center gap-1 overflow-x-auto">
           <NavSection items={SECURE_AUTH_NAV_ITEMS} base={secureAuthBase} pathname={pathname} />
-          <div className="mx-1 h-5 w-px shrink-0 bg-[var(--border)]" />
-          <NavSection items={OUTPOST_NAV_ITEMS} base={outpostAdminBase} pathname={pathname} />
           <div className="mx-1 h-5 w-px shrink-0 bg-[var(--border)]" />
           <NavSection items={VAULT_NAV_ITEMS} base={vaultAdminBase} pathname={pathname} />
         </nav>
