@@ -1,0 +1,47 @@
+# Save an assistant response locally
+
+Experimental, off by default. Use only synthetic data in the demo. The assistant already knows the response it sends. This tool has no operation to inspect a vault, fetch a saved note, obtain edits, learn the account or check whether a save succeeded. It cannot protect against other tools independently granted browser or filesystem access, compromised local software, or a malicious client build. Keep the assistant outside your private browser profile.
+
+## Personal Mac installation for the live site
+
+Use a trusted Mac account and a single trusted Brave profile. Requires Brave in Applications, Xcode command line tools, Node 24, npm and Codex CLI. Run `sh packages/selahkeep-capture-mcp/install-mac.sh` once from a verified checkout. This builds a separate local copy in ~/Library/Application Support/SelahKeep/Capture, registers the Brave native host and adds the stdio server to Codex. It refuses to overwrite an existing installation. The local build uses an ad hoc signature like the personal Outpost host. Do not redistribute this binary.
+
+In brave://extensions enable developer mode and load the printed dist/extension directory. Confirm the extension ID is mbadnlcmggaoiblppfepfnainkapgmbm. Open the live site at https://www.selahkeep.com, unlock the intended account and choose Account → Save a response → Pair this Mac. Start a new Codex session, request a response, then ask “Salve sua última resposta no SelahKeep”. Check the account and literal text before clicking Save new note. The assistant cannot verify completion.
+
+For removal or upgrade, revoke the connection, remove the extension, run `codex mcp remove selahkeep_capture`, and remove only the com.selahkeep.capture.json registration under BraveSoftware/Brave-Browser/NativeMessagingHosts and the SelahKeep/Capture folder under ~/Library/Application Support. Verify any remaining Keychain entry before deleting it. The local demo does not use this installation.
+
+## Test with synthetic data
+
+Install Docker and run npm ci in the project first. SecureAuth 0.16.0 provides the personal API key service.
+
+1. From SelahKeep with no local environment files and port 3001 free, run `sh scripts/capture-demo.sh`. It builds the app, starts disposable loopback PostgreSQL and opens a separate Brave profile with the unpacked extension. No global MCP registration or browser installation is required.
+2. Register a throwaway account and set up a vault. Open Account → Save a response, check the account and click Pair this Mac. The Mac stores the personal API credential in Keychain separately for each account and origin. Restarting the native host preserves pairing. A new demo database creates a different account. Revoke before ending the demo.
+3. In another terminal at the project root run `node packages/selahkeep-capture-mcp/example.mjs`. Click Receive response within two minutes. Review the literal draft, edit it and explicitly save. Verify in Notes. Repeat with discard, lock and revoke. The example client stays open for two minutes.
+4. For a real assistant request use a fresh Codex CLI session from this directory with the command below. Ask “Salve sua última resposta no SelahKeep”. Check the preview because a model can paraphrase. A client may retain its own transcript and tool arguments. Do not send private vault content to it.
+
+```sh
+codex -c 'mcp_servers.selahkeep_capture.command="node"' -c "mcp_servers.selahkeep_capture.args=[\"$PWD/packages/selahkeep-capture-mcp/server.mjs\"]"
+```
+
+5. Revoke the connection, close the test browser, stop the launcher with Ctrl+C and delete the printed temporary profile. The database is discarded.
+
+## Boundaries and rollout
+
+- Phase 0 and 3. The SDK discovers only selahkeep_save_response over stdio. It accepts responseText up to 32,000 Unicode code points and 64 KiB. A single local Unix socket holds one offer for up to 120 seconds. The companion checks UID and peer executable path. Protect the installation directory. Only submitted or not_completed returns. An offer has no destination identity until a paired browser takes it. Use a single trusted Mac user and check the receiving account before sending.
+- Phases 1 and 2. SecureAuth owns the personal key lifecycle with audience selahkeep-capture and scope selahkeep:capture:submit. The browser manages pairing, rotation and revocation. The native host exchanges a short-lived code directly. A failed local key write may require revoking an orphaned key. No admin credential fallback. Both AUTH_API_KEYS_ENABLED and SELAHKEEP_CAPTURE_ENABLED must be true and APP_BASE_URL must match the page origin.
+- Phase 4. An explicit receive transfers text through Native Messaging into a lease-bound review. No Markdown execution, clipboard, remote draft storage or polling. Lock and owner changes discard local state. A request already sent can still commit.
+- Phase 5. On confirmation the crypto client reads the encrypted index and uses existing vault and note keys to prepare a new note, version and replacement index. Only their digest and random ID go through native authorization. A 60-second receipt binds the owner, key and bundle. Session commit checks ownership, active key, AAD, digest and previous index under lock. Creation, version, index, receipt and audit share a transaction. Retry the identical request on ambiguous failure. If the index changed or a receipt expired, check Notes before resubmitting. Migration 0026 stores operation verifiers and identifiers. Cleanup runs in bounded batches on issuance.
+- Phase 6. Run npm run validate in SelahKeep and npm test inside the MCP directory after building. For the app integration test set CAPTURE_DATABASE_TEST=1 only against migrated disposable localhost capture_test with the pinned package. Test local and production compilation separately. The SDK and Brave exercise does not certify a specific live chat client.
+- Phase 7. With both flags enabled in a synthetic production build run node scripts/check-public-db.mjs. The local run counted zero socket attempts and dispatches for startup, public home, robots, missing pages, tested static assets and malformed capture requests. The browser exercise saw zero additional status requests during receipt. Pairing, key management, valid-looking credentials, index retrieval, authorization and save can use PostgreSQL. Existing security polling remains. After authorized rollout compare equivalent 24-hour Neon operations and request counts, errors, p95 and CU-hours without SQL probes. Never record payloads, credentials or identifiers in measurement logs.
+
+## Mac credential storage
+
+The native host uses the same generic-password Keychain APIs as Outpost. The API key never enters the MCP process, TOML, browser storage or command arguments. There is no memory or file fallback. Only the API credential and its account and key identifiers are stored, never note or vault keys. Revocation invalidates the server key first. If local removal fails, use Keychain Access to delete the matching com.selahkeep.capture. item on the paired Mac. Revoke any orphaned server entry after failed pairing.
+
+After building, run `sh test-keychain.sh` in the MCP directory on macOS. Separate processes exercise creation, read, account separation, rotation and deletion using a unique synthetic item. The test binary is separate from the browser host.
+
+## Deployment and rollback
+
+Enable only after migrating the target database and verifying APP_BASE_URL matches the production origin. The local Brave test used a synthetic account, terminated the native connection after pairing and delivered a long Unicode fixture through a new host process. A separate Keychain test exercised rotation and deletion. Neither test proves the live site or authenticates a real account. Public binary distribution and other browser profiles need a separate signing, identity and isolation review.
+
+To roll back, revoke keys while management is available, disable capture, remove the local extension and MCP registration, and restore the previous app and package. Leave the additive table in place pending retention review. Saved notes are ordinary vault notes.

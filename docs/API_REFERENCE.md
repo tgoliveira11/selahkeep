@@ -217,3 +217,8 @@ When adding or changing API routes:
 3. Align with `docs/ADR-005_LTG_Vault_Cryptography_Argon2id_Recovery_Phrase_Note_Keys.md`
 
 Contract tests in `src/test/api/` and security tests should remain the source of truth for behavior; OpenAPI is for human discovery and external tooling.
+
+
+## Experimental local capture
+
+POST /api/integrations/capture/[action] accepts strict JSON. Same-origin authenticated pair, list and revoke manage connections. Native redeem exchanges a one-time code and authorize accepts a scoped bearer plus digest and ID. Both reject browser cookies and Origin. Same-origin session commit takes only a ticket and encrypted bundle. Responses are private and no-store. No capture GET or note lookup is exposed. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

@@ -15,7 +15,7 @@ import { useApplicationState } from "@/components/application-state-provider";
 import { AccountPasskeySecuritySettings } from "@/features/passkey/account-passkey-security-settings";
 
 export default function AccountSettingsPageWrapper() {
-  const { ownerId } = useApplicationState();
+  const { ownerId, features } = useApplicationState();
 
   return (
     <AuthenticatedPage width="settings">
@@ -67,6 +67,11 @@ export default function AccountSettingsPageWrapper() {
                 Connect Cursor, Claude Desktop, or Codex to selected notes and boards via MCP.
               </p>
             </div>
+            {features?.capture && (
+              <Link href="/capture" prefetch={false} className="shrink-0 font-medium text-[var(--primary)]">
+                Save a response
+              </Link>
+            )}
             <Link href="/settings/integrations" className="shrink-0">
               <Button variant="secondary" className="w-full sm:w-auto">
                 Manage integrations

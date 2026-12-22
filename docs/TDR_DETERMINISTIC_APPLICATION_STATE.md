@@ -147,3 +147,8 @@ Two reusable candidates remain intentionally small:
 2. the consumer-neutral async ownership token, potentially as a standalone utility only after at least three equivalent production call sites across two applications.
 
 Conformance rules/tests should be shared before runtime code. LiqSense comparison and follow-up are tracked independently; copying token/JWK identity or application-specific bootstrap data is explicitly rejected.
+
+
+## Experimental local capture
+
+Capture requires a current owner and unlocked vault lease. A personal API key cannot unlock or recover the vault. Review state is scoped to the lease epoch. The existing note, version and index encryption formats are unchanged. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

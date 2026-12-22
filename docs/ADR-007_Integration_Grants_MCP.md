@@ -52,3 +52,8 @@ IEK, UVK, note keys, board keys, integration token plaintext, note/board plainte
 ## 8. Rate limiting
 
 Operation `integrations.mcp` — per integration token + IP.
+
+
+## Experimental local capture
+
+The optional local stdio tool hands a response to a native companion and an unlocked browser for review. It has no read surface. SecureAuth personal keys authorize only a digest. Session-bound ciphertext creation uses the integrations service and repositories independently of legacy grants. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

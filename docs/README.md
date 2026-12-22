@@ -77,3 +77,8 @@ Superseded letters-era ADRs, migration reports, and one-off implementation audit
 were removed from or archived in the repo. Use ADR-005 for non-passkey crypto and
 `PORTABLE_PASSKEY_VAULT.md` plus vault-core package docs for current passkey guidance. Historical passkey
 docs live under [`docs/archive/`](./archive/).
+
+
+## Experimental local capture
+
+For the opt-in Mac demo, use the pinned SecureAuth package and disposable PostgreSQL. Run npm run validate and the standalone MCP tests. Never use production credentials. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

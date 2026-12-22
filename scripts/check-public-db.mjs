@@ -122,6 +122,19 @@ async function check() {
       }
     }
   }
+  if (process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true") {
+    for (const action of ["authorize", "redeem", "commit"]) {
+      route = "/api/integrations/capture/" + action;
+      phase = "reject";
+      attempts = queries = 0;
+      const headers = { "content-type": "application/json" };
+      if (action === "commit") headers.origin = process.env.APP_BASE_URL;
+      const res = await fetch(origin + route, { method: "POST", headers, body: "{}" });
+      assert.equal(res.status, action === "authorize" ? 401 : 400);
+      report(count());
+      assert.equal(attempts + queries, 0);
+    }
+  }
   assert.ok(!failed);
 }
 check().then(() => process.exit(0), error => {

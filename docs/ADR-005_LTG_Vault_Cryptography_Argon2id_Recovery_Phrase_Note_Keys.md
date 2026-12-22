@@ -289,3 +289,8 @@ Every UVK-producing path is scoped to a `@tgoliveira/vault-core` owner operation
 TODO_SECURITY_REVIEW_REQUIRED:
 Production migration from vault-v1 + recovery_code to vault-v2 + recovery_phrase requires a human-reviewed data migration plan before bulk user conversion.
 ```
+
+
+## Experimental local capture
+
+Capture requires a current owner and unlocked vault lease. A personal API key cannot unlock or recover the vault. Review state is scoped to the lease epoch. The existing note, version and index encryption formats are unchanged. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

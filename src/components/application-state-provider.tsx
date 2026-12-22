@@ -12,6 +12,7 @@ export type ApplicationState = {
   adminAccess: boolean;
   features: {
     preferences: boolean;
+    capture?: boolean;
     portableVaultBroker: {
       enabled: boolean;
       brokerUrl: string;

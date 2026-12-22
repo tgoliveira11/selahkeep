@@ -422,3 +422,8 @@ Do **not** use deprecated product branding, legacy domain language, or removed f
 - `docs/TDR_LTG_Vault_MVP.md` §3 Product Identity
 - `src/app/globals.css` — design tokens
 - `src/components/ui/*` — primitives using CSS variables
+
+
+## Experimental local capture
+
+When explicitly enabled, Account links to Save a response at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

@@ -248,3 +248,8 @@ See [`docs/VAULT_SESSION_SINGLE_SOURCE_OF_TRUTH_FIX.md`](./docs/VAULT_SESSION_SI
 ## Transactional email
 
 Secure Auth enqueues through Outpost. The encrypted outbox is the boundary between application code and the Resend or SMTP transport. Outpost workers own delivery and retries.
+
+
+## Experimental local capture
+
+The optional local stdio tool hands a response to a native companion and an unlocked browser for review. It has no read surface. SecureAuth personal keys authorize only a digest. Session-bound ciphertext creation uses the integrations service and repositories independently of legacy grants. See [capture setup and release gates](docs/CAPTURE_MCP.md).

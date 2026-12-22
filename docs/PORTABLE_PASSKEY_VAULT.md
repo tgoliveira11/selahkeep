@@ -85,7 +85,7 @@ Never run `--execute` merely to discover counts. The default epoch command is dr
 
 ## Hybrid web unlock rollout
 
-Use Vault Core 1.9.0, Secure Auth 0.15.0, and Vault Broker 1.2.0.
+Use Vault Core 1.9.0, Secure Auth 0.16.0, and Vault Broker 1.2.0.
 Set `PORTABLE_VAULT_SIGNATURE_ALGORITHM=ML-DSA-65` with a dedicated grant
 private key and matching broker receipt public keys. Stage the corresponding
 Broker app registration before rebuilding the web client with
@@ -103,3 +103,8 @@ newly sealed emails. Delivery to the mail provider has its own transport.
 
 The hybrid profile covers the Broker unlock response. Account WebAuthn,
 OAuth, HTTPS, and legacy clients have separate cryptographic boundaries.
+
+
+## Experimental local capture
+
+Capture requires a current owner and unlocked vault lease. A personal API key cannot unlock or recover the vault. Review state is scoped to the lease epoch. The existing note, version and index encryption formats are unchanged. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

@@ -90,3 +90,8 @@ Kill switch: `INTEGRATIONS_ENABLED=false` disables MCP routes (404).
 - [ ] MCP write requires write permission on grant
 - [ ] Sentinel phrase never in DB/API/logs for integration paths
 - [ ] `npm run validate` passes
+
+
+## Experimental local capture
+
+The optional local stdio tool hands a response to a native companion and an unlocked browser for review. It has no read surface. SecureAuth personal keys authorize only a digest. Session-bound ciphertext creation uses the integrations service and repositories independently of legacy grants. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

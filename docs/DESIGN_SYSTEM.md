@@ -123,3 +123,8 @@ bars), `selahRise` (panel/overlay entrance). Existing `pulse-soft` retained.
   notes"). Keep the privacy reassurance present where content is created.
 - When designing a screen not covered by the hero specs, **infer from these
   tokens, components, and patterns** rather than inventing a new language.
+
+
+## Experimental local capture
+
+When explicitly enabled, Account links to Save a response at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

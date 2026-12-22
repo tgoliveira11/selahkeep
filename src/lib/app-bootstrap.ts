@@ -28,6 +28,7 @@ export type AppBootstrapSnapshot = {
   adminAccess: boolean;
   features: {
     preferences: boolean;
+    capture?: boolean;
     portableVaultBroker: {
       enabled: boolean;
       brokerUrl: string;
@@ -88,6 +89,7 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
       vaultAutoLockUserMinutes: null,
       adminAccess: false,
       features: {
+        capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
         preferences: uiConfig.preferences?.enabled === true,
         portableVaultBroker,
       },
@@ -119,6 +121,7 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
       preferenceResult.status === "fulfilled" ? preferenceResult.value : "unavailable",
     adminAccess: isPlatformAdminUser(accountResult.value, process.env),
     features: {
+      capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
       preferences: uiConfig.preferences?.enabled === true,
       portableVaultBroker,
     },

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useApplicationState } from "@/components/application-state-provider";
 import { useMemo, useState } from "react";
 import { AuthenticatedPage } from "@/components/layout/authenticated-page";
 import { PageLayout } from "@/components/layout/page-layout";
@@ -31,6 +33,7 @@ function buildMcpConfig(apiUrl: string, token: string, integrationKey: string) {
 }
 
 export default function IntegrationsSettingsPage() {
+  const { features } = useApplicationState();
   const vault = useRequireVault();
   const userId = vault.status === "ready" ? vault.userId : null;
   const vaultUnlocked = vault.status === "ready" ? vault.vaultUnlocked : false;
@@ -165,6 +168,14 @@ export default function IntegrationsSettingsPage() {
           title="Integrations"
           description="Connect Cursor, Claude Desktop, or Codex via MCP. Share only the notes and boards you choose."
         />
+
+        {features.capture && (
+          <Card className="mb-6 space-y-2">
+            <h2 className="text-lg font-semibold tracking-tight">Save assistant responses</h2>
+            <p>Review a new response on this Mac without sharing existing notes.</p>
+            <Link prefetch={false} className="text-[var(--primary)]" href="/capture">Open Capture</Link>
+          </Card>
+        )}
 
         <Alert variant="warning" className="mb-6">
           Tools with your integration key can read and change selected items. AI providers may
