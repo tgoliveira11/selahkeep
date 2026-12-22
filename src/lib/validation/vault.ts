@@ -55,7 +55,7 @@ const ltgEnvelopeSchema = z.object({
   method: z.enum(["password", "recovery_phrase"]),
   encryptedVaultKey: encryptedPayloadSchema,
   kdfMetadata: kdfMetadataSchema,
-  publicMetadata: z.record(z.unknown()).optional(),
+  publicMetadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const vaultSetupSchema = z.object({
@@ -82,7 +82,7 @@ export const vaultInitSchema = z.object({
         ]),
         encryptedVaultKey: encryptedPayloadSchema,
         kdfMetadata: kdfMetadataSchema.optional(),
-        publicMetadata: z.record(z.unknown()).optional(),
+        publicMetadata: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .min(1),

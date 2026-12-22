@@ -2,8 +2,8 @@ import { z } from "zod";
 import { encryptedPayloadSchema, ENCRYPTION_VERSION } from "./encrypted-payload";
 
 export const createKanbanBoardSchema = z.object({
-  id: z.string().uuid(),
-  noteId: z.string().uuid().nullable(),
+  id: z.guid(),
+  noteId: z.guid().nullable(),
   encryptedBoard: encryptedPayloadSchema,
   encryptedWrappedKey: encryptedPayloadSchema,
   boardEncryptionVersion: z.literal(ENCRYPTION_VERSION),
@@ -11,18 +11,18 @@ export const createKanbanBoardSchema = z.object({
 
 export const updateKanbanBoardSchema = createKanbanBoardSchema.omit({ noteId: true }).extend({
   /** One-way claim: links a standalone board to a note it wasn't created with. */
-  claimNoteId: z.string().uuid().optional(),
+  claimNoteId: z.guid().optional(),
 });
 
 export const createKanbanVersionSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   encryptedBoard: encryptedPayloadSchema,
   encryptedWrappedKey: encryptedPayloadSchema,
   boardEncryptionVersion: z.literal(ENCRYPTION_VERSION),
 });
 
 export const listKanbanBoardsQuerySchema = z.object({
-  noteId: z.string().uuid().optional(),
+  noteId: z.guid().optional(),
   scope: z.enum(["standalone"]).optional(),
 });
 

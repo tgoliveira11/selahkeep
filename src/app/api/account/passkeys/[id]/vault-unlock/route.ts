@@ -14,7 +14,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 const deleteBodySchema = z.object({
   bindingProof: z.string().min(20).max(256),
   verifiedCredentialId: z.string().min(1).max(2048),
-  selectedEnvelopeVariantId: z.string().uuid(),
+  selectedEnvelopeVariantId: z.guid(),
 });
 
 async function respondAfterDisable(result: { success: boolean; removedBindingIds: string[] }) {

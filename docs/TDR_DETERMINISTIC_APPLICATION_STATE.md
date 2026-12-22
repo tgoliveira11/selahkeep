@@ -121,7 +121,7 @@ The deterministic state contract is pinned to:
 - `@tgoliveira/secure-auth@0.10.2`
 - `@tgoliveira/vault-core@1.8.1`
 - `@tgoliveira/outpost@1.2.2`
-- `next@16.2.11`
+- `next@16.5.3`
 - `next-auth@4.24.15`
 
 ## Enforcement and conformance

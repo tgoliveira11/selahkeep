@@ -49,7 +49,7 @@ export function rejectPlaintextNoteFields(body: Record<string, unknown>): string
 }
 
 export const createNoteSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   encryptedMetadata: encryptedPayloadSchema,
   encryptedBody: encryptedPayloadSchema,
   encryptedWrappedNoteKey: encryptedPayloadSchema,

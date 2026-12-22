@@ -18,6 +18,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Use the same application and generated route types as npm run typecheck.
+  typescript: { tsconfigPath: "tsconfig.ci.json" },
   transpilePackages: ["@tgoliveira/vault-core"],
   // Dev-only badge: move it to the bottom-right so it never overlaps the
   // bottom-left sidebar (account row). It is not shown in production.

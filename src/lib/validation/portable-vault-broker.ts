@@ -2,37 +2,37 @@ import { z } from "zod";
 
 export const portableVaultOpaqueScopeSchema = z
   .object({
-    userId: z.string().uuid(),
-    resourceId: z.string().uuid(),
+    userId: z.guid(),
+    resourceId: z.guid(),
   })
   .strict();
 
 export const portableVaultPrepareSchema = z
   .object({
-    credentialDbId: z.string().uuid(),
+    credentialDbId: z.guid(),
     opaqueScope: portableVaultOpaqueScopeSchema,
   })
   .strict();
 
 export const portableVaultBindSchema = z
   .object({
-    mappingId: z.string().uuid(),
-    brokerEnvelopeId: z.string().uuid(),
-    requestId: z.string().uuid(),
+    mappingId: z.guid(),
+    brokerEnvelopeId: z.guid(),
+    requestId: z.guid(),
   })
   .strict();
 
 export const portableVaultBrokerCompletionSchema = z
   .object({
-    envelopeId: z.string().uuid(),
-    requestId: z.string().uuid(),
+    envelopeId: z.guid(),
+    requestId: z.guid(),
     completionReceipt: z.string().min(1).max(16_384),
   })
   .strict();
 
 export const portableVaultBrokerOperationCompletionSchema = z
   .object({
-    requestId: z.string().uuid(),
+    requestId: z.guid(),
     completionReceipt: z.string().min(1).max(16_384),
   })
   .strict();
@@ -40,9 +40,9 @@ export const portableVaultBrokerOperationCompletionSchema = z
 export const portableVaultFinalizedReceiptSchema = z
   .object({
     action: z.enum(["enroll", "unlock", "revoke"]),
-    requestId: z.string().uuid(),
+    requestId: z.guid(),
     credentialId: z.string().min(1).max(2048),
-    envelopeId: z.string().uuid(),
+    envelopeId: z.guid(),
     completed: z.literal(true),
     vaultUnlockEnabled: z.boolean().optional(),
   })
