@@ -45,3 +45,9 @@ After building, run `sh test-keychain.sh` in the MCP directory on macOS. Separat
 Enable only after migrating the target database and verifying APP_BASE_URL matches the production origin. The local Brave test used a synthetic account, terminated the native connection after pairing and delivered a long Unicode fixture through a new host process. A separate Keychain test exercised rotation and deletion. Neither test proves the live site or authenticates a real account. Public binary distribution and other browser profiles need a separate signing, identity and isolation review.
 
 To roll back, revoke keys while management is available, disable capture, remove the local extension and MCP registration, and restore the previous app and package. Leave the additive table in place pending retention review. Saved notes are ordinary vault notes.
+
+## Store distribution
+
+Build the store ZIP with the command in the root README. The package targets Brave on macOS with the separately installed native companion. Its single purpose is to relay a response from the local MCP client to the owner's review screen. Native messaging connects to the companion. Only the production site can initiate external messages. The privacy disclosure is at https://www.selahkeep.com/capture-privacy.
+
+The ZIP excludes the unpacked key. After draft upload, pin the assigned store ID in the site bridge, the native host check and the native messaging registration before submitting for review. Never wildcard the origin. Test pairing, review, encrypted save and revocation with the signed store installation before removing the unpacked version. Keep the local build available for rollback. Publishing the website does not distribute the extension or install the Mac host.

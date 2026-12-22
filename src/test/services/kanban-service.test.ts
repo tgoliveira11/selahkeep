@@ -219,4 +219,40 @@ describe("kanban service", () => {
     );
     await expect(kanbanService.list(USER_ID)).rejects.toThrow(/notes/);
   });
+
+  it("scopes deletion to the current vault, including when the board disappears", async () => {
+    mocks.delete.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: KANBAN_BOARD_ID });
+    await expect(kanbanService.delete(KANBAN_BOARD_ID, USER_ID)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(kanbanService.delete(KANBAN_BOARD_ID, USER_ID)).resolves.toEqual({ success: true });
+    expect(mocks.delete).toHaveBeenCalledWith(KANBAN_BOARD_ID, "vault-1");
+  });
+
+  it("distinguishes unavailable storage from an empty query and propagates other failures", async () => {
+    mocks.findByVaultId.mockRejectedValueOnce(new Error("connection lost"));
+    await expect(kanbanService.list(USER_ID)).rejects.toThrow("connection lost");
+    mocks.findStandaloneByVaultId.mockResolvedValueOnce([]);
+    await expect(kanbanService.list(USER_ID, { scope: "standalone" })).resolves.toEqual([]);
+    expect(mocks.findStandaloneByVaultId).toHaveBeenCalledWith("vault-1");
+    mocks.create.mockRejectedValueOnce({ code: "42P01", message: 'relation "note_kanban_boards" does not exist' });
+    await expect(kanbanService.create(USER_ID, createKanbanBoardInput())).rejects.toBeInstanceOf(KanbanUnavailableError);
+  });
+
+  it("refuses oversized boards and unsupported encryption before writes", async () => {
+    const input = createKanbanBoardInput();
+    input.encryptedBoard.ciphertext = "x".repeat(512 * 1024);
+    await expect(kanbanService.create(USER_ID, input)).rejects.toThrow(/size limit/);
+    const obsolete = { ...createKanbanBoardInput(), boardEncryptionVersion: "unsupported" } as unknown as typeof input;
+    await expect(kanbanService.create(USER_ID, obsolete)).rejects.toThrow(/Unsupported/);
+    mocks.findByIdForVault.mockResolvedValueOnce({ noteId: NOTE_ID });
+    await expect(kanbanService.update(KANBAN_BOARD_ID, USER_ID, obsolete)).rejects.toThrow(/Unsupported/);
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a read when no vault or matching board exists", async () => {
+    mocks.findVaultByUserId.mockResolvedValueOnce(null);
+    await expect(kanbanService.getById(KANBAN_BOARD_ID, USER_ID)).rejects.toThrow("Vault not initialized");
+    mocks.findByIdForVault.mockResolvedValueOnce(null);
+    await expect(kanbanService.getById(KANBAN_BOARD_ID, USER_ID)).rejects.toThrow("Kanban board not found");
+  });
 });

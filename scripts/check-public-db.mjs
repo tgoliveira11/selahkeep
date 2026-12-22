@@ -61,7 +61,7 @@ async function check() {
   const nonces = new Set();
   report(count());
   assert.equal(attempts + queries, 0);
-  for (const [path, status] of [["/", 200], ["/robots.txt", baseline ? 404 : 200],
+  for (const [path, status] of [["/", 200], ...baseline ? [] : [["/capture-privacy", 200]], ["/robots.txt", baseline ? 404 : 200],
     ["/.git/HEAD", 404], ["/worklets/audio-capture-worklet.js", 200], ["/forgot-password", 200]]) {
     route = status === 404 && path !== "/robots.txt" ? "404" : path;
     for (const method of ["GET", "HEAD"]) {

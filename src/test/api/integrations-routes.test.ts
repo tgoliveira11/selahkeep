@@ -224,4 +224,35 @@ describe("integrations API routes", () => {
     expect(response.status).toBe(200);
     expect(getGrantedBoardMock).toHaveBeenCalled();
   });
+
+  it("rejects an expired board grant for reads and writes before accessing board data", async () => {
+    const { GET, PUT } = await import("@/app/api/integrations/mcp/kanban/[boardId]/route");
+    authenticateTokenMock.mockRejectedValue({ name: "UnauthorizedIntegrationError", message: "Expired" });
+    for (const handler of [GET, PUT]) {
+      const res = await handler(new Request("http://localhost/api/integrations/mcp/kanban/" + BOARD_ID),
+        { params: Promise.resolve({ boardId: BOARD_ID }) });
+      expect(res.status).toBe(401);
+    }
+    expect(getGrantedBoardMock).not.toHaveBeenCalled();
+    expect(updateGrantedBoardMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts only validated encrypted board updates through the existing grant", async () => {
+    const { PUT } = await import("@/app/api/integrations/mcp/kanban/[boardId]/route");
+    const send = (body: unknown) => PUT(
+      new Request("http://localhost/api/integrations/mcp/kanban/" + BOARD_ID, {
+        method: "PUT", body: JSON.stringify(body),
+      }), { params: Promise.resolve({ boardId: BOARD_ID }) }
+    );
+    const update = {
+      id: BOARD_ID, encryptedBoard: encryptedPayload("note_kanban_board", BOARD_ID),
+      encryptedWrappedKey: encryptedPayload("note_kanban_key", BOARD_ID),
+      boardEncryptionVersion: "enc-v1",
+    };
+    expect((await send({ ...update, cards: [] })).status).toBe(400);
+    expect((await send({ id: BOARD_ID })).status).toBe(400);
+    expect(updateGrantedBoardMock).not.toHaveBeenCalled();
+    expect((await send(update)).status).toBe(200);
+    expect(updateGrantedBoardMock).toHaveBeenCalledWith(expect.objectContaining({ userId: USER_ID }), BOARD_ID, update);
+  });
 });

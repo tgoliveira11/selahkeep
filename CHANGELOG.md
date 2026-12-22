@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Link Admin to personal Capture without prefetching and add the public Capture privacy notice and store packaging script.
+
+- Resolve development dependency alerts with Vitest and V8 coverage 5.1.2, Vite 8, Happy DOM 21 and updated transitive dependencies. Keep the Node and UI suites separate.
+
 - Update Next.js to 16.5.3 and remove the vulnerable tar installation path through Transformers.js 4. Refresh production packages including Tiptap and Zod. Keep existing identifier formats and save the first user edit of a template draft.
 
 - Add experimental Mac capture with local review, SecureAuth personal keys and atomic encrypted note creation. Coalesce simultaneous vault status checks and allow vault setup to render before unlock.

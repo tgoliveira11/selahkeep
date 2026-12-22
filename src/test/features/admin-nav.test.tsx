@@ -5,6 +5,10 @@ import {
   VAULT_HUB_LINKS,
 } from "@/lib/admin/admin-hub-links";
 
+const state = vi.hoisted(() => vi.fn());
+vi.mock("@/components/application-state-provider", () => ({ useApplicationState: state }));
+state.mockReturnValue({ ownerId: "owner", adminAccess: true, features: { capture: false } });
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/users",
 }));
@@ -84,5 +88,21 @@ describe("AdminOverviewPage", () => {
       expect(hrefs.has(href)).toBe(true);
     }
     expect(hrefs.size).toBe(expectedHrefs.length);
+  });
+});
+
+describe("personal Capture shortcut", () => {
+  it.each([
+    ["owner", true, true, 2],
+    ["owner", true, false, 0],
+    ["owner", false, true, 0],
+    [null, true, true, 0],
+  ] as const)("owner %s, admin %s and capture %s", (ownerId, adminAccess, capture, count) => {
+    const snapshot = { ownerId, adminAccess, features: { capture } };
+    state.mockReturnValueOnce(snapshot).mockReturnValueOnce(snapshot);
+    render(<><AdminNav vaultAdminBase="/admin/vault" /><AdminOverviewPage vaultAdminBase="/admin/vault" /></>);
+    const links = screen.queryAllByRole("link", { name: /^Capture/ });
+    expect(links).toHaveLength(count);
+    for (const link of links) expect(link).toHaveAttribute("href", "/capture");
   });
 });
