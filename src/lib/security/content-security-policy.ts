@@ -72,13 +72,15 @@ export function buildContentSecurityPolicy(nonce: string): string {
   return directives.join("; ");
 }
 
-export function applyContentSecurityPolicy(
+export function applyContentSecurityPolicy<T extends Response>(
   requestHeaders: Headers,
-  response: Response,
+  createResponse: () => T,
   nonce: string
-): void {
+): T {
   const policy = buildContentSecurityPolicy(nonce);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
+  const response = createResponse();
   response.headers.set("Content-Security-Policy", policy);
+  return response;
 }

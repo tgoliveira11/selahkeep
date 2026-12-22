@@ -112,12 +112,12 @@ export function Nav() {
         ) : (
           <div className="flex items-center gap-2">
             <Link
-              href="/register"
+              prefetch={false} href="/register"
               className="hidden text-sm text-[var(--muted)] hover:text-[var(--foreground)] sm:inline"
             >
               Create account
             </Link>
-            <Link href="/login">
+            <Link prefetch={false} href="/login">
               <Button variant="secondary">Sign in</Button>
             </Link>
           </div>

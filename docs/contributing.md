@@ -118,3 +118,5 @@ Details: [releasing.md](./releasing.md).
 | Crypto, vault, passkeys | `SECURITY.md`, ADRs |
 | API routes | `docs/API_REFERENCE.md`, `docs/CURRENT_PRODUCT_SURFACE.md` |
 | Agent workflow | `AGENTS.md`, `.cursor/rules/` |
+
+For public database access changes, see the isolated production check and browser instructions in `docs/PUBLIC_DATABASE_ACCESS.md`. Use synthetic CI settings only.

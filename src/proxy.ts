@@ -10,8 +10,6 @@ import {
 import { sanitizeAuthCallbackUrl } from "@/lib/auth/safe-auth-callback";
 import { buildSecureAuthUiPublicConfigFromEnv } from "@/lib/env/secure-auth-from-env";
 import { readBoolEnv } from "@/lib/env/parse";
-import { isPlatformAdminUser } from "@/lib/auth/require-platform-admin";
-import { secureAuthDb } from "@/lib/secure-auth-db";
 
 const secureAuthUiConfig = buildSecureAuthUiPublicConfigFromEnv(process.env);
 const adminEnabled = readBoolEnv(process.env, "AUTH_ADMIN_ENABLED", false);
@@ -82,9 +80,12 @@ function rewritePackageLoginFormPost(request: NextRequest): NextResponse | null 
 function nextWithContentSecurityPolicy(request: NextRequest): NextResponse {
   const nonce = createContentSecurityPolicyNonce();
   const requestHeaders = new Headers(request.headers);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  applyContentSecurityPolicy(requestHeaders, response, nonce);
-  return response;
+  // NextResponse snapshots forwarded headers at construction.
+  return applyContentSecurityPolicy(
+    requestHeaders,
+    () => NextResponse.next({ request: { headers: requestHeaders } }),
+    nonce
+  );
 }
 
 async function tokenIsPlatformAdmin(
@@ -94,6 +95,10 @@ async function tokenIsPlatformAdmin(
     return false;
   }
 
+  const [{ secureAuthDb }, { isPlatformAdminUser }] = await Promise.all([
+    import("@/lib/secure-auth-db"),
+    import("@/lib/auth/require-platform-admin"),
+  ]);
   const rows = await secureAuthDb
     .select({ email: users.email, role: users.role })
     .from(users)
@@ -106,6 +111,10 @@ async function tokenIsPlatformAdmin(
 }
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/robots.txt" && ["GET", "HEAD"].includes(request.method)) {
+    return nextWithContentSecurityPolicy(request);
+  }
+
   const formRewrite = rewritePackageLoginFormPost(request);
   if (formRewrite) {
     return formRewrite;

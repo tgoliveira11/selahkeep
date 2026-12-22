@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+import { headers } from "next/headers";
 import type { Session } from "next-auth";
 import type { SecureAuthUIPublicConfig } from "@tgoliveira/secure-auth/react";
 import { getAppSession } from "@/lib/auth/session";
@@ -53,19 +55,27 @@ async function resolveAutoLockPreference(userId: string): Promise<number | null>
   return parsePositiveMinutes(snapshot.entries[VAULT_AUTO_LOCK_MINUTES_PREFERENCE]);
 }
 
+// Request-scoped only. Auth pages always need administrative overrides.
+export const resolveAuthUIConfig = cache(() => secureAuth.getResolvedUIConfig());
+
 /**
  * Resolves the complete non-secret first-frame state on the server. Decrypted notes,
  * vault keys, wrapped resource keys, drafts, attachments, and private indexes are
  * deliberately outside this module and may never be added to this snapshot.
  */
 export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
-  const session = await getAppSession();
+  // Absence can rule out a NextAuth session. Presence never establishes identity.
+  const request = await headers();
+  const credentialFree = !request.has("cookie") && !request.has("authorization");
+  const session = credentialFree ? null : await getAppSession();
   // A 2FA-pending account session is deliberately not an application owner yet.
   // This prevents vault metadata from entering the bootstrap before the account
   // authentication boundary is complete.
   const ownerId = isFullyAuthenticatedSession(session) ? (session?.user?.id ?? null) : null;
-  // Resolved (not static) so admin panel overrides such as `ui.login.twoStep` reach the client.
-  const uiConfig = await secureAuth.getResolvedUIConfig();
+  // The anonymous shell has no auth forms. The auth layout resolves those separately.
+  const uiConfig = credentialFree
+    ? secureAuth.getPublicUIConfig()
+    : await resolveAuthUIConfig();
   const portableVaultBroker = resolvePortableVaultBrokerPublicConfig();
 
   if (!ownerId) {

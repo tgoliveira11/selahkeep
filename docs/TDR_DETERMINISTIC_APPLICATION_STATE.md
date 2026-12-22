@@ -24,6 +24,8 @@ The state layers compose. For example, an authenticated account with a locked va
 
 ## Server bootstrap
 
+With neither Cookie nor Authorization, the server seeds a null session and package public UI configuration. The auth layout resolves administrative overrides on the server before rendering forms. Any credential header keeps normal session validation and resolved configuration. React cache deduplicates configuration resolution within one render only.
+
 `resolveAppBootstrap()` resolves the non-secret first-frame snapshot before the root providers render:
 
 - the package-owned account session;

@@ -51,7 +51,7 @@ function NotFoundActions({ variant }: { variant: "page" | "note" }) {
         <Button type="button">Go home</Button>
       </Link>
       {!pendingTwoFactor ? (
-        <Link href="/login" className="inline-flex">
+        <Link prefetch={false} href="/login" className="inline-flex">
           <Button type="button" variant="secondary">
             Sign in
           </Button>
