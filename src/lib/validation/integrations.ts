@@ -24,7 +24,7 @@ export const createIntegrationSchema = z.object({
 
 export const integrationGrantItemSchema = z.object({
   resourceType: z.enum(INTEGRATION_RESOURCE_TYPES),
-  resourceId: z.string().uuid(),
+  resourceId: z.guid(),
   permissions: z.enum(INTEGRATION_PERMISSIONS),
   encryptedWrappedKey: encryptedPayloadSchema,
 });

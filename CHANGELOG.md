@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Update Next.js to 16.5.3 and remove the vulnerable tar installation path through Transformers.js 4. Refresh production packages including Tiptap and Zod. Keep existing identifier formats and save the first user edit of a template draft.
+
 - Add experimental Mac capture with local review, SecureAuth personal keys and atomic encrypted note creation. Coalesce simultaneous vault status checks and allow vault setup to render before unlock.
 
 - Serve a permissive static robots.txt, avoid database reads on credential-free home and missing pages, and resolve administrative auth UI settings on form navigation. Forward CSP nonces before Next.js snapshots request headers.

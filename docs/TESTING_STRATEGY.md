@@ -109,3 +109,5 @@ npm run test
 npm run test:coverage
 npm run build
 ```
+
+Next.js 16.5 uses the same tsconfig.ci.json as the typecheck job, including generated route types. Vitest runs the test sources separately, with the existing coverage gates. Audit the deployed dependency tree with `npm audit --omit=dev`.

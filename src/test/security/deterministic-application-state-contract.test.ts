@@ -17,7 +17,7 @@ describe("deterministic application-state contract", () => {
     expect(packageJson.dependencies).toMatchObject({
       "@tgoliveira/secure-auth": "0.16.0",
       "@tgoliveira/vault-core": "1.9.1",
-      next: "16.2.11",
+      next: "16.5.3",
       "next-auth": "4.24.15",
     });
   });

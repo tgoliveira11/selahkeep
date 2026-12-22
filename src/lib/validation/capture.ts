@@ -37,7 +37,7 @@ export const captureBundle = z
   .strict();
 export type CaptureBundle = z.infer<typeof captureBundle>;
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
-const id = z.string().uuid();
+const id = z.guid();
 export const captureSchemas = {
   pair: z.object({ replace: id.optional() }).strict(),
   redeem: z.object({ code: secret }).strict(),

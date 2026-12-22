@@ -4,8 +4,8 @@ export const ENCRYPTION_VERSION = "enc-v1";
 export const ENCRYPTION_ALG = "AES-GCM";
 
 const aadSchema = z.object({
-  userId: z.string().uuid(),
-  resourceId: z.string().uuid(),
+  userId: z.guid(),
+  resourceId: z.guid(),
   // vault-core stamps the profile AAD context (e.g. "selahkeep:vault-envelope:v1").
   // It MUST be preserved: stripping it makes vault_key envelopes look "legacy" and
   // routes unlock to the raw-material path, which cannot unwrap AES-KW inner blobs.
@@ -30,7 +30,7 @@ const aadSchema = z.object({
     "note_kanban_key",
     "integration_grant",
   ]),
-  integrationId: z.string().uuid().optional(),
+  integrationId: z.guid().optional(),
 });
 
 export const encryptedPayloadSchema = z.object({

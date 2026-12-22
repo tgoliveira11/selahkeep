@@ -2,7 +2,7 @@ import { z } from "zod";
 import { encryptedPayloadSchema, ENCRYPTION_VERSION } from "./encrypted-payload";
 
 export const createAttachmentSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   encryptedMetadata: encryptedPayloadSchema,
   encryptedBlob: encryptedPayloadSchema,
   blobEncryptionVersion: z.literal(ENCRYPTION_VERSION),

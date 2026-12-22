@@ -7,7 +7,7 @@ import { encryptedPayloadSchema, ENCRYPTION_VERSION } from "./encrypted-payload"
  * that the content payloads are AAD-bound to).
  */
 export const createNoteVersionSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   encryptedMetadata: encryptedPayloadSchema,
   encryptedBody: encryptedPayloadSchema,
   encryptedWrappedNoteKey: encryptedPayloadSchema,

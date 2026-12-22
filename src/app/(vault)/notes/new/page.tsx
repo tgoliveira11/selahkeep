@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthenticatedPage } from "@/components/layout/authenticated-page";
@@ -122,12 +122,6 @@ export default function NewNotePage() {
     EMPTY_DRAFT_USER_ACTIVATION
   );
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
-  const applyingTemplateRef = useRef(
-    isDailyNote ||
-      (templateFromQuery != null &&
-        templateFromQuery !== "blank" &&
-        getNoteTemplate(templateFromQuery).body.trim().length > 0)
-  );
   const online = useOnlineStatus();
 
   const userId = vault.status === "ready" ? vault.userId : null;
@@ -511,10 +505,8 @@ export default function NewNotePage() {
                 value={body}
                 onChange={(value) => {
                   setBody(value);
-                  if (applyingTemplateRef.current) {
-                    applyingTemplateRef.current = false;
-                    return;
-                  }
+                  // Template content is seeded through value. The editor suppresses
+                  // programmatic updates, so the first change is already an edit.
                   activateDraft("content");
                 }}
                 onSave={() => void handleSubmit()}
