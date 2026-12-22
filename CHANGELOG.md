@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Link Admin to personal Capture without prefetching and add the public Capture privacy notice and store packaging script.
+- Link Admin to personal Capture without prefetching and add the public Capture privacy notice and store packaging script. Pin the assigned Chrome Web Store ID alongside the existing Brave installation.
 
 - Resolve development dependency alerts with Vitest and V8 coverage 5.1.2, Vite 8, Happy DOM 21 and updated transitive dependencies. Refresh the separate @selahkeep/mcp lockfile as well. Keep the Node and UI suites separate.
 
