@@ -102,8 +102,8 @@ describe("personal Capture shortcut", () => {
     const snapshot = { ownerId, adminAccess, features: { capture } };
     state.mockReturnValueOnce(snapshot).mockReturnValueOnce(snapshot);
     render(<><AdminNav vaultAdminBase="/admin/vault" /><AdminOverviewPage vaultAdminBase="/admin/vault" /></>);
-    const links = screen.queryAllByRole("link", { name: /^Capture/ });
-    const guides = screen.queryAllByRole("link", { name: /^Set up Capture/ });
+    const links = screen.queryAllByRole("link", { name: /^AI Capture/ });
+    const guides = screen.queryAllByRole("link", { name: /^Set up AI Capture/ });
     expect(guides).toHaveLength(count);
     for (const link of guides) expect(link).toHaveAttribute("href", "/admin/capture");
     expect(links).toHaveLength(count);
@@ -118,7 +118,7 @@ describe("Capture installation guide", () => {
     expect(screen.getByRole("link", { name: /Chrome Web Store/ })).toHaveAttribute(
       "href", "https://chromewebstore.google.com/detail/selahkeep-capture/jlmfhmbefoolahhkcmfmogdmiifmmafg"
     );
-    expect(screen.getByRole("link", { name: "Open Capture" })).toHaveAttribute("href", "/capture");
+    expect(screen.getByRole("link", { name: "Open AI Capture" })).toHaveAttribute("href", "/capture");
     expect(screen.getByText(/codex mcp get selahkeep_capture/)).toBeInTheDocument();
     expect(screen.getByText("Receive response")).toBeInTheDocument();
   });
@@ -127,7 +127,7 @@ describe("Capture installation guide", () => {
     state.mockReturnValueOnce({ ownerId: "owner", adminAccess: true, features: { capture: false } });
     render(<CaptureGuide />);
     expect(screen.getByRole("status")).toHaveTextContent("disabled");
-    expect(screen.queryByText("Open Capture")).toBeNull();
+    expect(screen.queryByText("Open AI Capture")).toBeNull();
   });
 
   it("hides the guide when admin access is lost", () => {

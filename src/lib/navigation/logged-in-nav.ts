@@ -49,6 +49,8 @@ export function isLoggedInNavLinkActive(pathname: string, href: string): boolean
       pathname.startsWith("/settings/account/") ||
       pathname === "/settings/security" ||
       pathname.startsWith("/settings/security/") ||
+      pathname === "/capture" ||
+      pathname === "/capture/setup" ||
       pathname === "/settings/integrations" ||
       pathname.startsWith("/settings/integrations/")
     );

@@ -1,4 +1,5 @@
 import "server-only";
+import { integrationsEnabled } from "@/lib/integrations/integrations-enabled";
 
 import { cache } from "react";
 import { headers } from "next/headers";
@@ -29,6 +30,7 @@ export type AppBootstrapSnapshot = {
   features: {
     preferences: boolean;
     capture?: boolean;
+    integrations?: boolean;
     portableVaultBroker: {
       enabled: boolean;
       brokerUrl: string;
@@ -89,6 +91,7 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
       vaultAutoLockUserMinutes: null,
       adminAccess: false,
       features: {
+        integrations: integrationsEnabled(),
         capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
         preferences: uiConfig.preferences?.enabled === true,
         portableVaultBroker,
@@ -121,6 +124,7 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
       preferenceResult.status === "fulfilled" ? preferenceResult.value : "unavailable",
     adminAccess: isPlatformAdminUser(accountResult.value, process.env),
     features: {
+      integrations: integrationsEnabled(),
       capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
       preferences: uiConfig.preferences?.enabled === true,
       portableVaultBroker,

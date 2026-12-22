@@ -59,26 +59,32 @@ export default function AccountSettingsPageWrapper() {
           {ownerId ? <AccountPasskeySecuritySettings userId={ownerId} /> : null}
         </SettingsSection>
 
-        <SettingsSection>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <h2 className="font-medium text-[var(--foreground)]">AI integrations</h2>
-              <p className="text-sm text-[var(--muted)]">
-                Connect Cursor, Claude Desktop, or Codex to selected notes and boards via MCP.
-              </p>
-            </div>
-            {features?.capture && (
-              <Link href="/capture" prefetch={false} className="shrink-0 font-medium text-[var(--primary)]">
-                Save a response
+        {ownerId && features?.capture && (
+          <SettingsSection
+            title="AI Capture"
+            description="Save a response from Codex as an encrypted note. You review it first. Capture cannot read your existing notes."
+          >
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/capture" prefetch={false} className="rounded-lg bg-[var(--primary-solid)] px-4 py-2 text-sm font-medium text-[var(--on-primary)]">
+                Open AI Capture
               </Link>
-            )}
-            <Link href="/settings/integrations" className="shrink-0">
-              <Button variant="secondary" className="w-full sm:w-auto">
-                Manage integrations
-              </Button>
+              <Link href="/capture/setup" prefetch={false} className="text-sm font-medium text-[var(--primary)]">
+                Setup guide
+              </Link>
+            </div>
+          </SettingsSection>
+        )}
+
+        {ownerId && features?.integrations && (
+          <SettingsSection
+            title="Note and board integrations"
+            description="Give MCP clients permission to read or edit selected notes and boards."
+          >
+            <Link href="/settings/integrations" prefetch={false} className="text-sm font-medium text-[var(--primary)]">
+              Manage integrations
             </Link>
-          </div>
-        </SettingsSection>
+          </SettingsSection>
+        )}
 
         <SettingsSection>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
