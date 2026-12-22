@@ -160,7 +160,7 @@ See [`LGPD_BETA_GATES.md`](./LGPD_BETA_GATES.md) for beta readiness gaps.
 
 ## Experimental local capture
 
-When explicitly enabled, Account links to Save a response at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).
+When explicitly enabled, Account links to AI Capture at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).
 
 The editor uses Tiptap 3.35 and starts encrypted autosave on the first user edit of a template. Speech recognition stays in the browser worker with Transformers.js 4.
 
@@ -168,4 +168,6 @@ The editor uses Tiptap 3.35 and starts encrypted autosave on the first user edit
 
 The Admin menu and overview link to the current owner’s personal `/capture` page when Capture is enabled and administrative access is present. Neither link prefetches the page or grants access to another vault. The public extension disclosure is at `/capture-privacy`.
 
-Admin → Set up Capture opens `/admin/capture`. It explains store installation, the separate Mac companion, Codex registration, pairing and revocation. The guide never contacts the extension or requests notes. Open Capture leads to the separate personal review flow.
+Admin → Set up AI Capture opens `/admin/capture`. It explains store installation, the separate Mac companion, Codex registration, pairing and revocation. The guide never contacts the extension or requests notes. Open AI Capture leads to the separate personal review flow.
+
+Account separates AI Capture from note and board integrations. The Capture card links to `/capture` and the shared guide at `/capture/setup`. Connection status reflects actions in the current session. Incoming response and Connected devices use explicit requests. Disabled tools have no card. Direct links to disabled sharing return to Account.

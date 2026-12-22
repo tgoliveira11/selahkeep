@@ -104,3 +104,28 @@ it("retries the identical encrypted operation after losing a receipt", async () 
     ),
   ).toBe(false);
 });
+
+it("waits for explicit actions and reports observed connection status only", async () => {
+  const list = vi.spyOn(captureApi, "list").mockResolvedValue({ keys: [] });
+  vi.spyOn(captureApi, "pair").mockResolvedValue({ code: "test" });
+  vi.mocked(handoff).mockResolvedValueOnce("");
+  render(<CapturePage />);
+  for (const name of ["AI Capture", "Connection", "Incoming response", "Connected devices"])
+    expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+  expect(screen.getByText("Not verified this session")).toBeInTheDocument();
+  expect(handoff).not.toHaveBeenCalled();
+  expect(list).not.toHaveBeenCalled();
+  expect(screen.queryByText("No active connections.")).toBeNull();
+  fireEvent.click(screen.getByText("Pair this Mac"));
+  expect(await screen.findByText("Paired this session")).toBeInTheDocument();
+  expect(handoff).toHaveBeenCalledWith(owner, { action: "pair", code: "test" });
+  expect(list).toHaveBeenCalledOnce();
+});
+
+it("does not show an empty device list when the request fails", async () => {
+  vi.spyOn(captureApi, "list").mockRejectedValueOnce(new Error("offline"));
+  render(<CapturePage />);
+  fireEvent.click(screen.getByText("Show connections"));
+  await screen.findByText(/Could not load devices/);
+  expect(screen.queryByText("No active connections.")).toBeNull();
+});

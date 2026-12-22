@@ -60,3 +60,18 @@ describe("account settings page wrapper", () => {
     expect(screen.getByRole("button", { name: /delete my account permanently/i })).toBeTruthy();
   });
 });
+
+describe("independent MCP entry points", () => {
+  it.each([[true,true],[true,false],[false,true],[false,false]])(
+    "shows only enabled links (capture %s, sharing %s)", (capture, integrations) => {
+      render(<AccountSettingsPage />, undefined, {
+        ownerId: "user-1",
+        features: { capture, integrations, preferences: false, portableVaultBroker: { enabled: false, brokerUrl: "" } },
+      });
+      expect(screen.queryByRole("link", { name: "Open AI Capture" })?.getAttribute("href")).toBe(capture ? "/capture" : undefined);
+      expect(screen.queryByRole("link", { name: "Setup guide" })?.getAttribute("href")).toBe(capture ? "/capture/setup" : undefined);
+      expect(screen.queryByRole("link", { name: "Manage integrations" })?.getAttribute("href")).toBe(integrations ? "/settings/integrations" : undefined);
+      expect(Boolean(screen.queryByText("Note and board integrations"))).toBe(integrations);
+    }
+  );
+});

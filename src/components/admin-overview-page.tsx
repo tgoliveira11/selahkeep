@@ -78,7 +78,7 @@ export function AdminOverviewPage({
           <Link href="/capture" prefetch={false}>
             <Card className="h-full cursor-pointer transition-shadow hover:shadow-md">
               <CardHeader>
-                <CardTitle className="text-base">Capture</CardTitle>
+                <CardTitle className="text-base">AI Capture</CardTitle>
                 <CardDescription>Review a response or manage connections for your own vault.</CardDescription>
               </CardHeader>
             </Card>
@@ -86,7 +86,7 @@ export function AdminOverviewPage({
           <Link href={`${secureAuthBase}/capture`} prefetch={false}>
             <Card className="h-full cursor-pointer transition-shadow hover:shadow-md">
               <CardHeader>
-                <CardTitle className="text-base">Set up Capture</CardTitle>
+                <CardTitle className="text-base">Set up AI Capture</CardTitle>
                 <CardDescription>Install the Brave extension, pair your Mac and save a response from Codex.</CardDescription>
               </CardHeader>
             </Card>

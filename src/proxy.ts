@@ -1,3 +1,4 @@
+import { integrationsEnabled } from "@/lib/integrations/integrations-enabled";
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -165,6 +166,22 @@ export async function proxy(request: NextRequest) {
   }
 
   const pathname = request.nextUrl.pathname;
+  // The locked vault shell can defer page-level redirects until unlock.
+  if (
+    pathname === "/settings/integrations" &&
+    ["GET", "HEAD"].includes(request.method) &&
+    !integrationsEnabled()
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/settings/account";
+    url.search = "";
+    return applyContentSecurityPolicy(
+      new Headers(request.headers),
+      () => NextResponse.redirect(url),
+      createContentSecurityPolicyNonce()
+    );
+  }
+
   const adminPath = secureAuthUiConfig.paths.adminPanel;
   if (
     adminEnabled &&

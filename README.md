@@ -231,7 +231,11 @@ Primary UI: **`/notes`**, **`/notes/new`**, **`/notes/:id`**, **`/notes/remembra
 - **API:** `POST/GET /api/notes`, `GET/PUT/DELETE /api/notes/:id`, `GET/POST /api/notes/:id/versions`, `GET /api/notes/:id/versions/:versionId` — encrypted payloads only
 - **Removed (Phase 3):** `/letters`, `/api/letters`, `letters` table
 
-## AI integrations (Cursor, Claude, Codex)
+## AI Capture
+
+With `SELAHKEEP_CAPTURE_ENABLED=true` and `AUTH_API_KEYS_ENABLED=true`, open Account → AI Capture → Setup guide. Follow [the Mac setup steps](docs/CAPTURE_MCP.md). Saving a response does not require enabling note and board sharing.
+
+## Note and board integrations (Cursor, Claude, Codex)
 
 Opt-in MCP access to **selected** notes and Kanban boards (never the whole vault by default). Requires `INTEGRATIONS_ENABLED=true` and migration `0018_integrations.sql`.
 

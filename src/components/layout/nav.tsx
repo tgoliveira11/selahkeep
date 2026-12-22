@@ -71,7 +71,7 @@ export function Nav() {
           )}
         >
           <AppMark size={28} />
-          <span>{PRODUCT_NAME}</span>
+          <span className={authenticated ? "max-[480px]:sr-only" : undefined}>{PRODUCT_NAME}</span>
         </Link>
 
         {/* Desktop: search (left) and vault dock (right) share one toolbar row. */}

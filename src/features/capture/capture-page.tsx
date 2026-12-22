@@ -53,6 +53,8 @@ function Review({ owner, account }: { owner: string; account: string }) {
     null,
   );
   const [keys, setKeys] = useState<CaptureKey[] | null>(null);
+  const [paired, setPaired] = useState(false);
+  const [received, setReceived] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<CaptureCommit | null>(null);
@@ -84,10 +86,12 @@ function Review({ owner, account }: { owner: string; account: string }) {
     setBusy(true);
     setMessage("");
     let sent = false;
+    let refreshingDevices = false;
     try {
       if (action === "receive") {
         const body = await handoff(owner, { action });
         check();
+        setReceived(true);
         setDraft({ title: generateDefaultNoteTitle(), body });
       } else if (action === "save" || action === "retry") {
         let operation = pending;
@@ -127,6 +131,7 @@ function Review({ owner, account }: { owner: string; account: string }) {
           check();
           await handoff(owner, { action, code });
           check();
+          setPaired(true);
           setMessage("This browser is paired.");
         } else if (action === "revoke" && keyId) {
           await captureApi.revoke(keyId);
@@ -135,8 +140,11 @@ function Review({ owner, account }: { owner: string; account: string }) {
             () => undefined,
           );
           check();
+          setPaired(false);
           setMessage("Access revoked.");
         }
+        refreshingDevices = true;
+        setKeys(null);
         const result = await captureApi.list();
         check();
         setKeys(result.keys);
@@ -148,6 +156,14 @@ function Review({ owner, account }: { owner: string; account: string }) {
       } catch {
         return;
       }
+      if (refreshingDevices) {
+        setMessage((previous) =>
+          [previous, "Could not load devices. Choose Show connections to retry."].filter(Boolean).join(" "),
+        );
+        return;
+      }
+      if (action === "receive") setReceived(false);
+      if (action === "pair") setPaired(false);
       setMessage(
         sent
           ? "Save unconfirmed. Retry the same request or check Notes before starting over."
@@ -167,10 +183,64 @@ function Review({ owner, account }: { owner: string; account: string }) {
   return (
     <AuthenticatedPage width="settings">
       <PageHeader
-        title="Save a response"
-        description="Receive a response from this Mac. The assistant cannot browse notes through this connection."
+        title="AI Capture"
+        description="Review a Codex response and save it as an encrypted note. This connection cannot read your existing notes."
       />
+      <p role="status" aria-live="polite" className="mb-3 text-sm empty:hidden">
+        {busy ? "Working…" : message}
+      </p>
+      {!draft && (
+        <Card className="mb-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold tracking-tight">Connection</h2>
+            <Link
+              href="/capture/setup"
+              prefetch={false}
+              className="text-sm font-medium text-[var(--primary)]"
+            >
+              Setup guide
+            </Link>
+          </div>
+          <p className="text-sm text-[var(--muted)]">
+            Install the Brave extension and Mac companion first. Pair once per
+            account. If you already paired this Mac, go straight to Incoming
+            response.
+          </p>
+          <dl className="space-y-1 text-sm">
+            <div className="flex flex-wrap justify-between gap-2">
+              <dt>Brave extension</dt>
+              <dd>
+                {paired || received ? "Responded this session" : "Not checked"}
+              </dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-2">
+              <dt>Codex MCP</dt>
+              <dd>
+                {received ? "Response received" : "No response received yet"}
+              </dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-2">
+              <dt>Pairing</dt>
+              <dd>
+                {paired ? "Paired this session" : "Not verified this session"}
+              </dd>
+            </div>
+          </dl>
+          {!paired && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => run("pair")}
+            >
+              Pair this Mac
+            </Button>
+          )}
+        </Card>
+      )}
       <Card className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">
+          Incoming response
+        </h2>
         <p className="break-words text-sm text-[var(--muted)]">
           Saving to {account}
         </p>
@@ -221,34 +291,32 @@ function Review({ owner, account }: { owner: string; account: string }) {
             </div>
           </>
         ) : (
-          <Button disabled={busy} onClick={() => run("receive")}>
-            Receive response
-          </Button>
+          <>
+            <p>
+              Ask Codex to save its last response using selahkeep_capture.
+              Within two minutes, receive it here, review the text and choose
+              Save new note.
+            </p>
+            <Button disabled={busy} onClick={() => run("receive")}>
+              Receive response
+            </Button>
+          </>
         )}
-        <p role="status" aria-live="polite">
-          {busy ? "Working…" : message}
-        </p>
-        <Link href="/notes" prefetch={false} className="text-[var(--primary)]">
+
+        <Link href="/notes" prefetch={false} className="block w-fit text-sm font-medium text-[var(--primary)]">
           View notes
         </Link>
       </Card>
       {!draft && (
         <Card className="mt-6 space-y-3">
           <h2 className="text-lg font-semibold tracking-tight">
-            Capture connections
+            Connected devices
           </h2>
           <p className="text-sm text-[var(--muted)]">
-            Pair once in Brave. Pairing again replaces the local connection.
-            Revoke unused connections below.
+            Show connections to review expiry dates or revoke an old Mac.
+            Rotating a connection replaces its key on this Mac.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => run("pair")}
-            >
-              Pair this Mac
-            </Button>
             <Button
               variant="secondary"
               disabled={busy}

@@ -68,14 +68,14 @@ export function AdminNav({ vaultAdminBase }: { vaultAdminBase: string }) {
                 prefetch={false}
                 className="whitespace-nowrap rounded px-3 py-1.5 text-sm text-[var(--primary)] hover:text-[var(--foreground)]"
               >
-                Capture
+                AI Capture
               </Link>
               <Link
                 href={`${secureAuthBase}/capture`}
                 prefetch={false}
                 className="inline-flex whitespace-nowrap px-3 py-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
               >
-                Set up Capture
+                Set up AI Capture
               </Link>
             </>
           )}

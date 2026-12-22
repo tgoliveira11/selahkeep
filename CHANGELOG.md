@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Separate AI Capture from note and board sharing, hide disabled tools and add a personal setup guide with session-based connection feedback.
+
 - Add an admin guide for installing the Brave extension, pairing the Mac companion and saving an assistant response via MCP.
 
 - Link Admin to personal Capture without prefetching and add the public Capture privacy notice and store packaging script. Pin the assigned Chrome Web Store ID alongside the existing Brave installation.
