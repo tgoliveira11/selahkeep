@@ -74,14 +74,24 @@ export function AdminOverviewPage({
       </div>
 
       {ownerId && adminAccess && features.capture && (
-        <Link href="/capture" prefetch={false} className="mb-6 block">
-          <Card className="cursor-pointer transition-shadow hover:shadow-md">
-            <CardHeader>
-              <CardTitle className="text-base">Capture</CardTitle>
-              <CardDescription>Review a response or manage connections for your own vault.</CardDescription>
-            </CardHeader>
-          </Card>
-        </Link>
+        <div className="mb-6 grid gap-4 sm:grid-cols-2">
+          <Link href="/capture" prefetch={false}>
+            <Card className="h-full cursor-pointer transition-shadow hover:shadow-md">
+              <CardHeader>
+                <CardTitle className="text-base">Capture</CardTitle>
+                <CardDescription>Review a response or manage connections for your own vault.</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link href={`${secureAuthBase}/capture`} prefetch={false}>
+            <Card className="h-full cursor-pointer transition-shadow hover:shadow-md">
+              <CardHeader>
+                <CardTitle className="text-base">Set up Capture</CardTitle>
+                <CardDescription>Install the Brave extension, pair your Mac and save a response from Codex.</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+        </div>
       )}
 
       <AdminHubSection

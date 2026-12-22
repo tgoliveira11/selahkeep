@@ -167,3 +167,5 @@ The editor uses Tiptap 3.35 and starts encrypted autosave on the first user edit
 ## Capture in Admin
 
 The Admin menu and overview link to the current owner’s personal `/capture` page when Capture is enabled and administrative access is present. Neither link prefetches the page or grants access to another vault. The public extension disclosure is at `/capture-privacy`.
+
+Admin → Set up Capture opens `/admin/capture`. It explains store installation, the separate Mac companion, Codex registration, pairing and revocation. The guide never contacts the extension or requests notes. Open Capture leads to the separate personal review flow.

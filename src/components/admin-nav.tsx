@@ -23,7 +23,8 @@ function NavSection({
 }) {
   return items.map(({ suffix, label }) => {
     const href = `${base}${suffix}`;
-    const isActive = suffix === "" ? pathname === base : pathname.startsWith(href);
+    const isActive =
+      suffix === "" ? pathname === base : pathname.startsWith(href);
     return (
       <Link
         key={`${base}${suffix}`}
@@ -40,11 +41,7 @@ function NavSection({
   });
 }
 
-export function AdminNav({
-  vaultAdminBase,
-}: {
-  vaultAdminBase: string;
-}) {
+export function AdminNav({ vaultAdminBase }: { vaultAdminBase: string }) {
   const { ownerId, adminAccess, features } = useApplicationState();
   const resolved = useUiPaths();
   const pathname = usePathname();
@@ -65,17 +62,34 @@ export function AdminNav({
         <div className="h-5 w-px shrink-0 bg-[var(--border)]" />
         <nav className="flex flex-1 items-center gap-1 overflow-x-auto">
           {ownerId && adminAccess && features.capture && (
-            <Link
-              href="/capture"
-              prefetch={false}
-              className="whitespace-nowrap rounded px-3 py-1.5 text-sm text-[var(--primary)] hover:text-[var(--foreground)]"
-            >
-              Capture
-            </Link>
+            <>
+              <Link
+                href="/capture"
+                prefetch={false}
+                className="whitespace-nowrap rounded px-3 py-1.5 text-sm text-[var(--primary)] hover:text-[var(--foreground)]"
+              >
+                Capture
+              </Link>
+              <Link
+                href={`${secureAuthBase}/capture`}
+                prefetch={false}
+                className="inline-flex whitespace-nowrap px-3 py-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
+              >
+                Set up Capture
+              </Link>
+            </>
           )}
-          <NavSection items={SECURE_AUTH_NAV_ITEMS} base={secureAuthBase} pathname={pathname} />
+          <NavSection
+            items={SECURE_AUTH_NAV_ITEMS}
+            base={secureAuthBase}
+            pathname={pathname}
+          />
           <div className="mx-1 h-5 w-px shrink-0 bg-[var(--border)]" />
-          <NavSection items={VAULT_NAV_ITEMS} base={vaultAdminBase} pathname={pathname} />
+          <NavSection
+            items={VAULT_NAV_ITEMS}
+            base={vaultAdminBase}
+            pathname={pathname}
+          />
         </nav>
         <div className="flex shrink-0 items-center gap-3 py-2">
           <Link
