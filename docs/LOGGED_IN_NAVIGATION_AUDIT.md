@@ -138,3 +138,8 @@ Account session does **not** unlock the vault. Navigation copy and grouping rein
 - Nav config: `src/lib/navigation/logged-in-nav.ts`
 - Nav UI: `src/components/layout/nav.tsx`, `src/components/layout/app-sidebar.tsx`, `src/components/layout/mobile-bottom-nav.tsx`
 - Tests: `src/test/features/logged-in-navigation.test.tsx`, `src/test/unit/app-mark.test.ts`
+
+
+## Experimental local capture
+
+When explicitly enabled, Account links to Save a response at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

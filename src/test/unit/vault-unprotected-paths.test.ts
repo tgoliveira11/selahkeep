@@ -15,6 +15,9 @@ describe("isVaultUnprotectedPath", () => {
   });
 
   it("does not match vault-protected routes", () => {
+    expect(isVaultUnprotectedPath("/vault/setup")).toBe(true);
+    expect(isVaultUnprotectedPath("/vault/setup/child")).toBe(false);
+    expect(isVaultUnprotectedPath("/capture")).toBe(false);
     expect(isVaultUnprotectedPath("/notes")).toBe(false);
     expect(isVaultUnprotectedPath("/vault/settings")).toBe(false);
   });

@@ -12,7 +12,7 @@ Web-first responsive MVP for private encrypted notes in a personal vault.
 
 - Next.js + TypeScript + React
 - PostgreSQL + Drizzle ORM
-- **Account authentication:** [`@tgoliveira/secure-auth@0.14.0`](https://www.npmjs.com/package/@tgoliveira/secure-auth) (experimental — security review before production)
+- **Account authentication:** [`@tgoliveira/secure-auth@0.16.0`](https://www.npmjs.com/package/@tgoliveira/secure-auth) (experimental — security review before production)
 - Web Crypto API (AES-GCM) + Argon2id recovery KDF
 - WebAuthn passkeys (@simplewebauthn) — account authentication and portable broker vault authorization are separate ceremonies
 
@@ -101,7 +101,7 @@ Production hides `/api-docs` unless `ENABLE_API_DOCS=true` in `.env.local`.
 - Details: [`docs/PORTABLE_PASSKEY_VAULT.md`](docs/PORTABLE_PASSKEY_VAULT.md)
 
 Run `npm run db:migrate` after pulling schema updates. The current baseline is vault-core 1.8.1,
-secure-auth 0.14.0, and migration `0024`. Legacy PRF reads remain only for dual-run cutover.
+secure-auth 0.16.0, and migration `0026`. Legacy PRF reads remain only for dual-run cutover.
 
 ## Two-factor authentication (optional)
 
@@ -281,7 +281,7 @@ See [`docs/VERCEL_ENVIRONMENT_VARIABLES.md`](./docs/VERCEL_ENVIRONMENT_VARIABLES
 
 ### Shared package upgrades
 
-SelahKeep uses Secure Auth 0.15.0 and Vault Core 1.9.1. Preserve historical mail migrations and records. No embedded mail transport is installed.
+SelahKeep uses Secure Auth 0.16.0 and Vault Core 1.9.1. Preserve historical mail migrations and records. No embedded mail transport is installed.
 
 ## Testing
 
@@ -350,3 +350,8 @@ Superseded letters-era ADRs and one-off implementation audits were removed; use 
 ### Offline public request check
 
 Use an isolated production build with synthetic CI variables and no local environment files. On Node 24, run `node scripts/check-public-db.mjs` after the build with the same settings. The check uses loopback port 39471 and intercepts PostgreSQL attempts on 45983. Set `TEST_BROWSER` to a Chromium executable and provide `playwright-core` through a temporary `NODE_PATH` for hydration and navigation checks. See [measurement and rollback](docs/PUBLIC_DATABASE_ACCESS.md).
+
+
+## Experimental local capture
+
+Run `sh scripts/capture-demo.sh` for disposable local testing. For a trusted personal Mac with Brave, use `sh packages/selahkeep-capture-mcp/install-mac.sh` and follow the pairing instructions. The server requires migration 0026 and both SELAHKEEP_CAPTURE_ENABLED and AUTH_API_KEYS_ENABLED. See [capture setup and release gates](docs/CAPTURE_MCP.md).

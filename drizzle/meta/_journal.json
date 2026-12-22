@@ -183,6 +183,13 @@
       "when": 1797254400000,
       "tag": "0025_outpost_webhook_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797940800000,
+      "tag": "0026_capture",
+      "breakpoints": true
     }
   ]
 }

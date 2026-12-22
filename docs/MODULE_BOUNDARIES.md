@@ -62,3 +62,8 @@ Shims under `src/server/services` and `src/lib/*` re-export from `src/modules/*`
 ## Historical modularization ADR
 
 Modularization strategy is reflected in this document and `ARCHITECTURE.md` (historical ADR-004 removed from the repo).
+
+
+## Experimental local capture
+
+The optional local stdio tool hands a response to a native companion and an unlocked browser for review. It has no read surface. SecureAuth personal keys authorize only a digest. Session-bound ciphertext creation uses the integrations service and repositories independently of legacy grants. See [capture setup and release gates](../docs/CAPTURE_MCP.md).

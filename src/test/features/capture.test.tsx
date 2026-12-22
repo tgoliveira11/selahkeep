@@ -1,0 +1,106 @@
+import { beforeEach, afterEach, it, expect, vi } from "vitest";
+import {
+  screen,
+  render,
+  fireEvent,
+  act,
+  waitFor,
+} from "@testing-library/react";
+import { CapturePage } from "@/features/capture/capture-page";
+import { handoff } from "@/features/capture/bridge";
+import { vaultApi } from "@/lib/api-client/vault";
+import { captureApi } from "@/lib/api-client/capture";
+import { generateAesKey } from "@/lib/crypto-client/aes-gcm";
+import {
+  beginVaultOwnerOperation,
+  lockVaultSession,
+  unlockVaultSession,
+} from "@/lib/crypto-client/vault-session";
+import { dispatchVaultStatus } from "@/features/vault/use-vault-client-status";
+
+const owner = crypto.randomUUID();
+vi.mock("@/components/application-state-provider", () => ({
+  useApplicationState: () => ({ ownerId: owner }),
+}));
+vi.mock("@/features/capture/bridge", () => ({ handoff: vi.fn() }));
+
+beforeEach(async () => {
+  await unlockVaultSession(
+    await generateAesKey(),
+    "password",
+    beginVaultOwnerOperation(owner),
+  );
+});
+afterEach(() => {
+  act(() => lockVaultSession());
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+it("shares sibling status dispatches only in one tick for one snapshot", async () => {
+  const status = vi
+    .spyOn(vaultApi, "status")
+    .mockResolvedValue({ initialized: false } as never);
+  const snapshot = {};
+  expect(dispatchVaultStatus(snapshot)).toBe(dispatchVaultStatus(snapshot));
+  await dispatchVaultStatus({});
+  await dispatchVaultStatus(snapshot);
+  expect(status).toHaveBeenCalledTimes(3);
+});
+it("renders literal content and discards without calling the backend", async () => {
+  const http = vi.spyOn(globalThis, "fetch");
+  vi.mocked(handoff).mockResolvedValueOnce("<img src='https://example.test'>");
+  render(<CapturePage />);
+  fireEvent.click(screen.getByText("Receive response"));
+  expect(await screen.findByLabelText("Response")).toHaveValue(
+    "<img src='https://example.test'>",
+  );
+  expect(document.querySelector("img")).toBeNull();
+  fireEvent.click(screen.getByText("Discard"));
+  expect(screen.queryByLabelText("Response")).toBeNull();
+  expect(http).not.toHaveBeenCalled();
+});
+it("does not commit a late handoff after locking", async () => {
+  let finish!: (text: string) => void;
+  vi.mocked(handoff).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  render(<CapturePage />);
+  fireEvent.click(screen.getByText("Receive response"));
+  act(() => lockVaultSession());
+  await act(async () => {
+    finish("late");
+  });
+  expect(screen.queryByDisplayValue("late")).toBeNull();
+});
+it("retries the identical encrypted operation after losing a receipt", async () => {
+  vi.mocked(handoff)
+    .mockResolvedValueOnce("Original")
+    .mockResolvedValueOnce("ticket");
+  vi.spyOn(vaultApi, "getIndex").mockResolvedValue({
+    encryptedVaultIndex: null,
+  });
+  const save = vi
+    .spyOn(captureApi, "commit")
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue({ saved: true });
+  render(<CapturePage />);
+  fireEvent.click(screen.getByText("Receive response"));
+  fireEvent.change(await screen.findByLabelText("Response"), {
+    target: { value: "Edited on device" },
+  });
+  fireEvent.click(screen.getByText("Save new note"));
+  await waitFor(() =>
+    expect(screen.getByText("Retry same save")).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByText("Retry same save"));
+  await screen.findByText(/Note saved/);
+  expect(save.mock.calls[0][0] === save.mock.calls[1][0]).toBe(true);
+  expect(
+    JSON.stringify([save.mock.calls, vi.mocked(handoff).mock.calls]).includes(
+      "Edited on device",
+    ),
+  ).toBe(false);
+});

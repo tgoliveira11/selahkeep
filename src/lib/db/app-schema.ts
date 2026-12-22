@@ -12,7 +12,7 @@ import {
   check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { users } from "@tgoliveira/secure-auth/drizzle/schema";
+import { apiKeys, users } from "@tgoliveira/secure-auth/drizzle/schema";
 
 /** Product extension: vault unlock columns are not in package passkeyCredentials. */
 export const passkeyCredentials = pgTable("passkey_credentials", {
@@ -378,3 +378,19 @@ export type VaultEnvelope = typeof vaultEnvelopes.$inferSelect;
 export type VaultPasskeyDeviceBinding = typeof vaultPasskeyDeviceBindings.$inferSelect;
 export type VaultPortableBrokerEnvelope = typeof vaultPortableBrokerEnvelopes.$inferSelect;
 export type PasskeyCleanupEpoch = typeof passkeyCleanupEpochs.$inferSelect;
+
+export const captureOperations = pgTable("capture_operations", {
+  id: uuid("id").primaryKey(),
+  ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  keyId: uuid("key_id").references(() => apiKeys.id, { onDelete: "cascade" }),
+  verifier: text("verifier").notNull().unique(),
+  digest: text("digest"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+}, t => [
+  index("capture_operation_expiry").on(t.expiresAt),
+  index("capture_operation_owner").on(t.ownerId, t.keyId),
+  check("capture_operations_kind_check", sql`${t.kind} in ('pair', 'save')`),
+  check("capture_operations_check", sql`${t.kind} = 'pair' or (${t.digest} is not null and ${t.keyId} is not null)`),
+]);

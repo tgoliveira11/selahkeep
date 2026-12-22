@@ -155,3 +155,8 @@ Sentinel phrase: `SENTINEL-PRIVATE-LETTER-DO-NOT-STORE-PLAINTEXT-12345` — must
 Also maintain: `no-letters-domain.test.ts`, `no-local-auth-implementation.test.ts`, `documentation-current-state.test.ts`.
 
 For public database access changes, see the isolated production check and browser instructions in `docs/PUBLIC_DATABASE_ACCESS.md`. Use synthetic CI settings only.
+
+
+## Experimental local capture
+
+For the opt-in Mac demo, use the pinned SecureAuth package and disposable PostgreSQL. Run npm run validate and the standalone MCP tests. Never use production credentials. See [capture setup and release gates](docs/CAPTURE_MCP.md).

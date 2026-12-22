@@ -156,3 +156,8 @@ Grouped by domain. Full tables: [`API_REFERENCE.md`](./API_REFERENCE.md), OpenAP
 - Automated GitHub Releases or deploy on tag push
 
 See [`LGPD_BETA_GATES.md`](./LGPD_BETA_GATES.md) for beta readiness gaps.
+
+
+## Experimental local capture
+
+When explicitly enabled, Account links to Save a response at /capture. The unlocked settings view uses the existing card and button styles, shows the destination account and requires explicit confirmation. Disabled by default. See [capture setup and release gates](../docs/CAPTURE_MCP.md).
