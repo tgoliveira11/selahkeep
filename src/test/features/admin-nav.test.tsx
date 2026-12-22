@@ -1,3 +1,4 @@
+import CaptureGuide from "@/app/admin/capture/page";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import {
@@ -102,7 +103,35 @@ describe("personal Capture shortcut", () => {
     state.mockReturnValueOnce(snapshot).mockReturnValueOnce(snapshot);
     render(<><AdminNav vaultAdminBase="/admin/vault" /><AdminOverviewPage vaultAdminBase="/admin/vault" /></>);
     const links = screen.queryAllByRole("link", { name: /^Capture/ });
+    const guides = screen.queryAllByRole("link", { name: /^Set up Capture/ });
+    expect(guides).toHaveLength(count);
+    for (const link of guides) expect(link).toHaveAttribute("href", "/admin/capture");
     expect(links).toHaveLength(count);
     for (const link of links) expect(link).toHaveAttribute("href", "/capture");
+  });
+});
+
+describe("Capture installation guide", () => {
+  it("links to the pinned store listing and keeps review separate", () => {
+    state.mockReturnValueOnce({ ownerId: "owner", adminAccess: true, features: { capture: true } });
+    render(<CaptureGuide />);
+    expect(screen.getByRole("link", { name: /Chrome Web Store/ })).toHaveAttribute(
+      "href", "https://chromewebstore.google.com/detail/selahkeep-capture/jlmfhmbefoolahhkcmfmogdmiifmmafg"
+    );
+    expect(screen.getByRole("link", { name: "Open Capture" })).toHaveAttribute("href", "/capture");
+    expect(screen.getByText(/codex mcp get selahkeep_capture/)).toBeInTheDocument();
+    expect(screen.getByText("Receive response")).toBeInTheDocument();
+  });
+
+  it("omits the pairing shortcut when disabled", () => {
+    state.mockReturnValueOnce({ ownerId: "owner", adminAccess: true, features: { capture: false } });
+    render(<CaptureGuide />);
+    expect(screen.getByRole("status")).toHaveTextContent("disabled");
+    expect(screen.queryByText("Open Capture")).toBeNull();
+  });
+
+  it("hides the guide when admin access is lost", () => {
+    state.mockReturnValueOnce({ ownerId: "owner", adminAccess: false, features: { capture: true } });
+    expect(render(<CaptureGuide />).container).toBeEmptyDOMElement();
   });
 });
