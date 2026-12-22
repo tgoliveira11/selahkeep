@@ -346,3 +346,7 @@ See [`docs/README.md`](./docs/README.md) for the full index. Active source of tr
 - [API Reference (Swagger / OpenAPI)](./docs/API_REFERENCE.md)
 
 Superseded letters-era ADRs and one-off implementation audits were removed; use ADR-005/006 and the TDR for current guidance.
+
+### Offline public request check
+
+Use an isolated production build with synthetic CI variables and no local environment files. On Node 24, run `node scripts/check-public-db.mjs` after the build with the same settings. The check uses loopback port 39471 and intercepts PostgreSQL attempts on 45983. Set `TEST_BROWSER` to a Chromium executable and provide `playwright-core` through a temporary `NODE_PATH` for hydration and navigation checks. See [measurement and rollback](docs/PUBLIC_DATABASE_ACCESS.md).

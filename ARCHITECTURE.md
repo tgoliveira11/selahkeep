@@ -1,5 +1,7 @@
 # Architecture — SelahKeep MVP
 
+Credential-free requests use a server-seeded guest shell. The auth layout resolves package overrides independently so client navigation from a persistent public layout receives current auth settings. See [public database access](docs/PUBLIC_DATABASE_ACCESS.md).
+
 > **Product:** **SelahKeep** — private encrypted notes. Former working name: LTG Vault. [`docs/TDR_LTG_Vault_MVP.md`](./docs/TDR_LTG_Vault_MVP.md) is the source of truth; Phases 0–5 are complete per [`docs/LTG_VAULT_IMPLEMENTATION_PLAN.md`](./docs/LTG_VAULT_IMPLEMENTATION_PLAN.md).
 
 ## Stack

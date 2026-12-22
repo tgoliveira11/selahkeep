@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Serve a permissive static robots.txt, avoid database reads on credential-free home and missing pages, and resolve administrative auth UI settings on form navigation. Forward CSP nonces before Next.js snapshots request headers.
+
 - Add optional Outpost Server account mail with strict encryption and no fallback after uncertain acceptance.
 
 - Keep portable passkey vault unlock available on browsers without native ML-KEM-768 through the Vault Core compatibility implementation. The Broker still requires hybrid v2.

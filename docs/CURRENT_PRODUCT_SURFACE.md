@@ -4,6 +4,8 @@ Living inventory of what the app exposes **today**. Update this file when routes
 
 **Last reviewed:** 2026-07-29 · **Version in repo:** see `package.json`
 
+`GET/HEAD /robots.txt` serves permissive plain text on both hostnames. Credential-free home and global 404 responses avoid account database reads. Auth forms retain server-resolved settings. See [local verification and rollout](PUBLIC_DATABASE_ACCESS.md).
+
 ---
 
 ## Product scope

@@ -109,7 +109,7 @@ describe("content-security-policy", () => {
     vi.stubEnv("NODE_ENV", "production");
     const requestHeaders = new Headers();
     const response = new Response(null, { headers: new Headers() });
-    applyContentSecurityPolicy(requestHeaders, response, "abc123");
+    applyContentSecurityPolicy(requestHeaders, () => response, "abc123");
     expect(requestHeaders.get("x-nonce")).toBe("abc123");
     expect(requestHeaders.get("Content-Security-Policy")).toContain("'nonce-abc123'");
     expect(response.headers.get("Content-Security-Policy")).toContain("'nonce-abc123'");

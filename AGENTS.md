@@ -153,3 +153,5 @@ Browser E2E (Playwright) was removed; see `docs/TESTING_STRATEGY.md`.
 Sentinel phrase: `SENTINEL-PRIVATE-LETTER-DO-NOT-STORE-PLAINTEXT-12345` — must never appear in database records, API responses, logs, or admin endpoints.
 
 Also maintain: `no-letters-domain.test.ts`, `no-local-auth-implementation.test.ts`, `documentation-current-state.test.ts`.
+
+For public database access changes, see the isolated production check and browser instructions in `docs/PUBLIC_DATABASE_ACCESS.md`. Use synthetic CI settings only.

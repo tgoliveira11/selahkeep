@@ -1,5 +1,7 @@
 # Module Boundaries — SelahKeep
 
+The root bootstrap can rule out credentials by header absence only. Auth forms consume package overrides via the server auth layout. Only the admin branch of the proxy imports the database client. See [public database access](PUBLIC_DATABASE_ACCESS.md).
+
 **Status:** Phases 0–5 complete. Active domain: **notes + vault**.
 
 This project uses a **modular monolith** under `src/modules/`. See also `docs/UTILITY_EXTRACTION_INVENTORY.md`.
