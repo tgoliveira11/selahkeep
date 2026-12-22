@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, globSync } from "node:fs";
 import { join } from "path";
-import { globSync } from "glob";
 
 const ROOT = process.cwd();
 
@@ -28,11 +27,13 @@ describe("no active letters domain", () => {
 
   it("source tree has no letters API routes", () => {
     const apiRoutes = globSync("src/app/api/**/route.ts", { cwd: ROOT });
+    expect(apiRoutes.length).toBeGreaterThan(0);
     expect(apiRoutes.some((p) => p.includes("/letters"))).toBe(false);
   });
 
   it("source tree has no letters pages", () => {
     const pages = globSync("src/app/**/page.tsx", { cwd: ROOT });
+    expect(pages.length).toBeGreaterThan(0);
     expect(pages.some((p) => p.includes("/letters"))).toBe(false);
   });
 

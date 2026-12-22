@@ -1,4 +1,5 @@
-const extension = "mbadnlcmggaoiblppfepfnainkapgmbm";
+const storeExtension = "jlmfhmbefoolahhkcmfmogdmiifmmafg";
+const unpackedExtension = "mbadnlcmggaoiblppfepfnainkapgmbm";
 type Message =
   | { action: "receive" }
   | { action: "pair"; code: string }
@@ -27,7 +28,14 @@ export async function handoff(
     window.location.pathname !== "/capture"
   )
     throw new Error("Bridge unavailable");
-  const result = await runtime.sendMessage(extension, { ...message, owner });
+  const payload = { ...message, owner };
+  const result = await runtime.sendMessage(storeExtension, payload).catch((error: unknown) => {
+    // During migration only. Never replay after delivery or a native host failure.
+    if (!(error instanceof Error) ||
+        error.message !== "Could not establish connection. Receiving end does not exist.")
+      throw error;
+    return runtime.sendMessage(unpackedExtension, payload);
+  });
   switch (message.action) {
     case "receive":
       if (

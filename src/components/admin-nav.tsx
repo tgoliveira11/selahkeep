@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useApplicationState } from "@/components/application-state-provider";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Button, useUiPaths } from "@tgoliveira/secure-auth/react";
@@ -44,6 +45,7 @@ export function AdminNav({
 }: {
   vaultAdminBase: string;
 }) {
+  const { ownerId, adminAccess, features } = useApplicationState();
   const resolved = useUiPaths();
   const pathname = usePathname();
   const secureAuthBase = resolved.adminPanel ?? "/admin";
@@ -62,6 +64,15 @@ export function AdminNav({
         </Link>
         <div className="h-5 w-px shrink-0 bg-[var(--border)]" />
         <nav className="flex flex-1 items-center gap-1 overflow-x-auto">
+          {ownerId && adminAccess && features.capture && (
+            <Link
+              href="/capture"
+              prefetch={false}
+              className="whitespace-nowrap rounded px-3 py-1.5 text-sm text-[var(--primary)] hover:text-[var(--foreground)]"
+            >
+              Capture
+            </Link>
+          )}
           <NavSection items={SECURE_AUTH_NAV_ITEMS} base={secureAuthBase} pathname={pathname} />
           <div className="mx-1 h-5 w-px shrink-0 bg-[var(--border)]" />
           <NavSection items={VAULT_NAV_ITEMS} base={vaultAdminBase} pathname={pathname} />

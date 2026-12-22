@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useApplicationState } from "@/components/application-state-provider";
 import {
   Card,
   CardDescription,
@@ -59,6 +60,7 @@ export function AdminOverviewPage({
 }: {
   vaultAdminBase: string;
 }) {
+  const { ownerId, adminAccess, features } = useApplicationState();
   const resolved = useUiPaths();
   const secureAuthBase = resolved.adminPanel ?? "/admin";
 
@@ -70,6 +72,17 @@ export function AdminOverviewPage({
           Platform administration for account auth and vault configuration.
         </p>
       </div>
+
+      {ownerId && adminAccess && features.capture && (
+        <Link href="/capture" prefetch={false} className="mb-6 block">
+          <Card className="cursor-pointer transition-shadow hover:shadow-md">
+            <CardHeader>
+              <CardTitle className="text-base">Capture</CardTitle>
+              <CardDescription>Review a response or manage connections for your own vault.</CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+      )}
 
       <AdminHubSection
         title="Account & auth"

@@ -19,6 +19,6 @@ node --input-type=module <<'JS'
 import {writeFileSync} from "node:fs";
 writeFileSync("dist/com.selahkeep.capture.json",JSON.stringify({
   name:"com.selahkeep.capture",description:"SelahKeep response handoff",path:process.cwd()+"/dist/capture-host",
-  type:"stdio",allowed_origins:["chrome-extension://mbadnlcmggaoiblppfepfnainkapgmbm/"]
+  type:"stdio",allowed_origins:["chrome-extension://jlmfhmbefoolahhkcmfmogdmiifmmafg/","chrome-extension://mbadnlcmggaoiblppfepfnainkapgmbm/"]
 },null,2));
 JS

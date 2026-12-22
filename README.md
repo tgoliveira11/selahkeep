@@ -355,3 +355,7 @@ Use an isolated production build with synthetic CI variables and no local enviro
 ## Experimental local capture
 
 Run `sh scripts/capture-demo.sh` for disposable local testing. For a trusted personal Mac with Brave, use `sh packages/selahkeep-capture-mcp/install-mac.sh` and follow the pairing instructions. The server requires migration 0026 and both SELAHKEEP_CAPTURE_ENABLED and AUTH_API_KEYS_ENABLED. See [capture setup and release gates](docs/CAPTURE_MCP.md).
+
+### Capture store package
+
+After `npm ci` on macOS with zip available, run `node packages/selahkeep-capture-mcp/package-store.mjs`. The output is `packages/selahkeep-capture-mcp/dist/SelahKeep-Capture.zip`. Follow [the distribution checklist](docs/CAPTURE_MCP.md#store-distribution) before submission.

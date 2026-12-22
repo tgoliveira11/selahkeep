@@ -78,3 +78,5 @@ For public database access changes, see the isolated production check and browse
 ## Experimental local capture
 
 For the opt-in Mac demo, use the pinned SecureAuth package and disposable PostgreSQL. Run npm run validate and the standalone MCP tests. Never use production credentials. See [capture setup and release gates](../../docs/CAPTURE_MCP.md).
+
+Vitest 5 uses the matching major version of @vitest/coverage-v8 and Happy DOM 21 for UI tests. After test dependency updates run npm ci, npm audit and npm run validate with the existing coverage thresholds.

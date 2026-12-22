@@ -38,7 +38,7 @@ Use these for read-only unwrap/drill assertions; create fresh envelopes when a t
 
 ## Coverage gate
 
-- **Minimum: 90%** lines, statements, functions, and branches on enforced scope (`vitest.config.ts`).
+- **Minimum: 90%** lines, statements and functions, **75%** branches on enforced scope (`vitest.config.ts`).
 - Run `npm run validate` before merging (`lint`, `typecheck`, `test:coverage`, `build`).
 
 ## CI pipeline
@@ -110,4 +110,6 @@ npm run test:coverage
 npm run build
 ```
 
-Next.js 16.5 uses the same tsconfig.ci.json as the typecheck job, including generated route types. Vitest runs the test sources separately, with the existing coverage gates. Audit the deployed dependency tree with `npm audit --omit=dev`.
+Next.js 16.5 uses the same tsconfig.ci.json as the typecheck job, including generated route types. Vitest runs the test sources separately, with the existing coverage gates. Run `npm audit` for the complete lockfile and `npm audit --omit=dev` for runtime dependencies. The standalone MCP has a separate lockfile under packages/selahkeep-capture-mcp.
+
+Vitest 5 uses the matching major version of @vitest/coverage-v8 and Happy DOM 21 for UI tests. After test dependency updates run npm ci, npm audit and npm run validate with the existing coverage thresholds.

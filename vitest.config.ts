@@ -40,8 +40,8 @@ export default defineConfig({
   test: {
     globals: true,
     passWithNoTests: false,
+    server: { deps: { inline: ["@tgoliveira/secure-auth"] } },
     deps: {
-      inline: ["@tgoliveira/secure-auth"],
       optimizer: {
         ssr: {
           enabled: true,
