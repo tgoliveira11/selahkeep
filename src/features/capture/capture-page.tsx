@@ -303,7 +303,7 @@ function Review({ owner, account }: { owner: string; account: string }) {
           </>
         )}
 
-        <Link href="/notes" prefetch={false} className="text-[var(--primary)]">
+        <Link href="/notes" prefetch={false} className="block w-fit text-sm font-medium text-[var(--primary)]">
           View notes
         </Link>
       </Card>

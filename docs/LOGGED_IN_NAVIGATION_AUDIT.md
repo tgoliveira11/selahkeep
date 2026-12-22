@@ -151,3 +151,5 @@ The Admin menu and overview link to the current owner’s personal `/capture` pa
 Admin → Set up AI Capture opens `/admin/capture`. It explains store installation, the separate Mac companion, Codex registration, pairing and revocation. The guide never contacts the extension or requests notes. Open AI Capture leads to the separate personal review flow.
 
 Account separates AI Capture from note and board integrations. The Capture card links to `/capture` and the shared guide at `/capture/setup`. Connection status reflects actions in the current session. Incoming response and Connected devices use explicit requests. Disabled tools have no card. Direct links to disabled sharing return to Account.
+
+Below 480px the signed-in header keeps the brand mark and accessible product name while reserving space for the vault timer and menu. The link to notes has its own line in AI Capture.
