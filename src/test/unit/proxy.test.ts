@@ -131,3 +131,34 @@ describe("proxy authenticated guest-page redirects", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 });
+
+describe("legacy integration navigation before vault unlock", () => {
+  it.each(["GET", "HEAD"])("returns disabled %s links to Account with CSP", async (method) => {
+    const { proxy } = await import("@/proxy");
+    vi.stubEnv("INTEGRATIONS_ENABLED", "false");
+    try {
+      getToken.mockResolvedValueOnce({ sub: "owner" });
+      const response = await proxy(new NextRequest("http://localhost:3001/settings/integrations?old=1", { method }));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("http://localhost:3001/settings/account");
+      expect(response.headers.get("content-security-policy")).toContain("nonce-");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps 2FA ahead of the redirect and preserves enabled sharing", async () => {
+    const { proxy } = await import("@/proxy");
+    const url = "http://localhost:3001/settings/integrations";
+    try {
+      vi.stubEnv("INTEGRATIONS_ENABLED", "false");
+      getToken.mockResolvedValueOnce({ twoFactorPending: true, twoFactorVerified: false });
+      expect((await proxy(new NextRequest(url))).headers.get("location")).toContain("/login/2fa");
+      vi.stubEnv("INTEGRATIONS_ENABLED", "true");
+      getToken.mockResolvedValueOnce({ sub: "owner" });
+      expect((await proxy(new NextRequest(url))).headers.get("location")).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

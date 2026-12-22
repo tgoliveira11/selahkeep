@@ -69,3 +69,5 @@ Modularization strategy is reflected in this document and `ARCHITECTURE.md` (his
 The optional local stdio tool hands a response to a native companion and an unlocked browser for review. It has no read surface. SecureAuth personal keys authorize only a digest. Session-bound ciphertext creation uses the integrations service and repositories independently of legacy grants. See [capture setup and release gates](../docs/CAPTURE_MCP.md).
 
 The server bootstrap derives the sharing flag from `integrationsEnabled()`. The settings route checks the same flag before mounting the sharing client in `src/features/integrations`. The separate Capture layout gates review and setup on both Capture and SecureAuth API keys. Admin and Account reuse the guide in `src/features/capture`.
+
+For disabled sharing, the proxy redirects GET and HEAD after the pending 2FA gate and before the vault shell. The server page also guards access.
