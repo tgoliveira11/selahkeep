@@ -1,5 +1,7 @@
 # Logged-in Navigation Audit
 
+Account and sidebar sign-out use the SecureAuth revocation helper once, then replace the current document with the signed-out destination. Admin sign-out goes to the public home.
+
 Last updated: 2026-06-30
 
 This document audits SelahKeep logged-in navigation after Phases 0–5 and records the navigation/favicon changes from the focused nav audit.

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { SecureAuthUIProvider } from "@tgoliveira/secure-auth/react";
 import HomePage from "@/app/(public)/page";
 import LoginPage from "@/app/(auth)/login/page";
@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@tgoliveira/secure-auth/react/client", () => ({
   signInWithPasskey: vi.fn(),
-  isPasskeyLoginSupported: vi.fn(() => false),
+  isPasskeyLoginSupported: vi.fn(() => true),
   getPasskeyLoginUnsupportedMessage: () => "This browser does not support passkey sign-in.",
 }));
 
@@ -47,10 +47,46 @@ describe("UI pages and components", () => {
     expect(screen.getByText(homeCopy.hero.reassurance)).toBeTruthy();
   });
 
-  it("renders login page with labeled fields", () => {
-    render(withSecureAuthUi(<LoginPage />));
+  it("renders login page with labeled fields", async () => {
+    render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) })));
     expect(screen.getByLabelText("Email")).toBeTruthy();
-    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(screen.getByLabelText("Password").closest("[hidden]")).toBeTruthy();
+  });
+
+  it.each(["pointerEnter", "focus"] as const)("preserves the email during passkey %s", async (event) => {
+    vi.useFakeTimers();
+    try {
+      render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) })));
+      const email = screen.getByLabelText<HTMLInputElement>("Email");
+      email.value = "test@example.invalid";
+      const submit = vi.spyOn(email.form!, "requestSubmit").mockImplementation(() => {});
+      fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
+      vi.advanceTimersByTime(8000);
+      expect(submit).not.toHaveBeenCalled();
+      expect(email.value).toBe("test@example.invalid");
+      expect(screen.getByLabelText("Password").closest("[hidden]")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("renders the labeled password field on the server-selected step", async () => {
+    const key = `secure-auth:${testSecureAuthUiConfig.appSlug}:login-email-draft`;
+    sessionStorage.setItem(key, "test@example.invalid");
+    try {
+      render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({ step: "password" }) })));
+      expect(screen.getByLabelText("Password").closest("[hidden]")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+      expect(screen.getByRole("button", { name: /sign in with passkey/i })).toBeTruthy();
+      expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("test@example.invalid");
+    } finally {
+      sessionStorage.removeItem(key);
+    }
+  });
+
+  it("returns to email after hydration without a saved username", async () => {
+    render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({ step: "password" }) })));
+    expect(screen.getByLabelText("Password").closest("[hidden]")).toBeTruthy();
   });
 
   it("renders register page with social options", () => {

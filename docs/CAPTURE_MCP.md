@@ -12,7 +12,7 @@ For removal or upgrade, revoke the connection, remove the extension, run `codex 
 
 ## Test with synthetic data
 
-Install Docker and run npm ci in the project first. SecureAuth 0.16.0 provides the personal API key service.
+Install Docker and run npm ci in the project first. SecureAuth 0.16.2 provides the personal API key service.
 
 1. From SelahKeep with no local environment files and port 3001 free, run `sh scripts/capture-demo.sh`. It builds the app, starts disposable loopback PostgreSQL and opens a separate Brave profile with the unpacked extension. No global MCP registration or browser installation is required.
 2. Register a throwaway account and set up a vault. Open Account → AI Capture, check the account and click Pair this Mac. The Mac stores the personal API credential in Keychain separately for each account and origin. Restarting the native host preserves pairing. A new demo database creates a different account. Revoke before ending the demo.

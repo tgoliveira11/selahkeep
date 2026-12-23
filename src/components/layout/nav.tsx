@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   signOutAccount,
-  signOutWithRedirect,
+  redirectAfterSignOut,
   useAfterLogoutPath,
 } from "@/lib/auth/sign-out-client";
 import { isFullyAuthenticatedSession } from "@/lib/auth/session-state";
@@ -46,7 +46,7 @@ export function Nav() {
       }
     }
     await signOutAccount();
-    signOutWithRedirect(afterLogoutPath);
+    redirectAfterSignOut(afterLogoutPath);
   }
 
   return (

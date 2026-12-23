@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { signOutAccount } from "@/lib/auth/sign-out-client";
+import { signOutAccount, signedOutDestination } from "@/lib/auth/sign-out-client";
 
 const mocks = vi.hoisted(() => ({
   defaultSignOutAccount: vi.fn(),
@@ -19,5 +19,16 @@ describe("signOutAccount", () => {
   it("delegates sign-out to the secure-auth package helper", async () => {
     await signOutAccount();
     expect(mocks.defaultSignOutAccount).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("signed-out destination", () => {
+  const origin = "https://selahkeep.example.com";
+  it.each(["/login", "/login?step=password", "/login/2fa", "//elsewhere.example", "javascript:alert(1)"])(
+    "rejects automatic sign-in or an unsafe destination %s",
+    (path) => expect(signedOutDestination(path, origin)).toBe("/")
+  );
+  it("preserves a same-origin signed-out page", () => {
+    expect(signedOutDestination("/about", origin)).toBe(origin + "/about");
   });
 });

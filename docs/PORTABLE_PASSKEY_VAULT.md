@@ -85,7 +85,7 @@ Never run `--execute` merely to discover counts. The default epoch command is dr
 
 ## Hybrid web unlock rollout
 
-Use Vault Core 1.9.0, Secure Auth 0.16.0, and Vault Broker 1.2.0.
+Use Vault Core 1.9.0, Secure Auth 0.16.2, and Vault Broker 1.2.0.
 Set `PORTABLE_VAULT_SIGNATURE_ALGORITHM=ML-DSA-65` with a dedicated grant
 private key and matching broker receipt public keys. Stage the corresponding
 Broker app registration before rebuilding the web client with

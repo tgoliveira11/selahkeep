@@ -38,14 +38,14 @@ describe("auth page copy", () => {
     vi.clearAllMocks();
   });
 
-  it("login page shows welcome back and account-focused subtitle", () => {
-    render(withSecureAuthUi(<LoginPage />));
+  it("login page shows welcome back and account-focused subtitle", async () => {
+    render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) })));
     expect(screen.getByRole("heading", { name: authPageMessages.loginTitle })).toBeTruthy();
     expect(screen.getByText(authPageMessages.loginDescription)).toBeTruthy();
   });
 
-  it("login page does not show letter-editor privacy disclaimer", () => {
-    render(withSecureAuthUi(<LoginPage />));
+  it("login page does not show letter-editor privacy disclaimer", async () => {
+    render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) })));
     expect(screen.queryByText(/your letter is protected on this device before it is saved/i)).toBeNull();
     expect(screen.queryByText(/protected on this device/i)).toBeNull();
   });
@@ -69,10 +69,10 @@ describe("auth page copy", () => {
     expect(screen.getByText("Start writing private notes in a protected space.")).toBeTruthy();
   });
 
-  it("login page inside site shell still renders header and footer attribution", () => {
+  it("login page inside site shell still renders header and footer attribution", async () => {
     render(
       <SiteShell>
-        {withSecureAuthUi(<LoginPage />)}
+        {withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) }))}
       </SiteShell>
     );
 

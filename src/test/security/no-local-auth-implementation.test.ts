@@ -74,15 +74,15 @@ describe("no local auth implementation guard", () => {
     }
   });
 
-  it("requires @tgoliveira/secure-auth 0.16.0 and resolves that release", () => {
+  it("requires @tgoliveira/secure-auth 0.16.2 and resolves that release", () => {
     const packageJson = JSON.parse(readSource("package.json")) as {
       dependencies: Record<string, string>;
     };
-    expect(packageJson.dependencies["@tgoliveira/secure-auth"]).toBe("0.16.0");
+    expect(packageJson.dependencies["@tgoliveira/secure-auth"]).toBe("0.16.2");
 
     const lockfile = readSource("package-lock.json");
-    expect(lockfile).toContain('"@tgoliveira/secure-auth": "0.16.0"');
-    expect(lockfile).toContain("secure-auth-0.16.0.tgz");
+    expect(lockfile).toContain('"@tgoliveira/secure-auth": "0.16.2"');
+    expect(lockfile).toContain("secure-auth-0.16.2.tgz");
   });
 
   it("uses the package-owned account-only 2FA explanation", () => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AccountSettingsPage } from "@tgoliveira/secure-auth/react";
-import { defaultSignOutAccount, signOutWithRedirect } from "@tgoliveira/secure-auth/react/client";
+import { signOutAccount, redirectAfterSignOut } from "@/lib/auth/sign-out-client";
 import { Button } from "@/components/ui/button";
 import { AuthenticatedPage } from "@/components/layout/authenticated-page";
 import { PageHeader } from "@/components/ui/page-header";
@@ -45,8 +45,8 @@ export default function AccountSettingsPageWrapper() {
                   // Continue sign-out even if local vault cleanup fails.
                 }
               }
-              await defaultSignOutAccount();
-              signOutWithRedirect("/");
+              await signOutAccount();
+              redirectAfterSignOut("/");
             }}
           />
         </SettingsSection>

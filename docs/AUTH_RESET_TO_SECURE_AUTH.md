@@ -1,6 +1,8 @@
 # Auth reset to `@tgoliveira/secure-auth`
 
-Branch: `main` (Phase 0 complete) · **Current pinned version:** `0.14.0` (see `package.json`)
+The login route passes the exact server query step=password to SecureAuth 0.16.2 with twoStep and autoSubmitSavedLogin. SessionProvider receives the bootstrap session, including null for visitors and pending OAuth MFA without vault ownership. SecureAuth owns CAPTCHA, autofill timing, confirmation, passkeys and backup codes. No SelahKeep code stores login drafts.
+
+Branch: `main` (Phase 0 complete) · **Current pinned version:** `0.16.2` (see `package.json`)
 
 > **Portable-vault amendment (2026-07-29):** The auth ownership reset remains current. The PRF
 > vault routes and post-login hook described in historical tables below are superseded by
@@ -110,3 +112,21 @@ npm run dev   # confirm http://localhost:3001/ loads
 ## Phase 0 status
 
 **Complete on `main`.** Account/auth is owned exclusively by `@tgoliveira/secure-auth` (currently `0.10.2`). Guard tests: `no-local-auth-implementation.test.ts`, `secure-auth-delegate-routes.test.ts`, `secure-auth-env-and-imports.test.ts`.
+
+## Enpass maintenance checklist
+
+- Run npm run validate. Tests simulate the initial HTML, session, saved email, MFA inputs and native submit. They do not certify a real extension.
+- For a separately authorized browser acceptance test, use a disposable Firefox profile, trusted HTTPS with one stable host and port for callbacks and WebAuthn, and one matching Enpass item. Unlock Enpass and enable autofill on load, sign-in after fill, automatic OTP and passkey management.
+- With email filled, hover over the passkey button for eight seconds. Confirm the password screen stays hidden. Choose and confirm the passkey. Check for a fresh MFA document, no password POST, one verification and arrival at the configured destination without a manual reload.
+- Repeat with a saved password and simulated OAuth return. Check the username belongs to the current challenge, including when an unrelated credentials draft exists. Check that a six-digit OTP beginning with zero is preserved. Account sign-in must leave the vault locked.
+- Check manual recovery after a rejected code, backup code entry, CAPTCHA and required confirmations. Never capture credentials, cookies, codes or private content in test artifacts.
+
+### SecureAuth 0.16.2 acceptance — 2026-12-23
+
+The isolated Firefox and Enpass run used the official npm release, matching the local lockfile integrity. Seven logins reached the protected home with seven MFA submissions and seven sign-outs. Each sign-out stayed on the public home for at least ten seconds.
+
+- Password autofill succeeded. Selecting the same suggested item with the email already filled, hovering over passkey for eight seconds and choosing Continue also succeeded twice consecutively in fresh tabs. Continue was visible and the password field remained hidden before both clicks.
+- Passkey succeeded after autofill and after manual selection with eight seconds of hover. A third passkey login succeeded after explicitly advancing to the visible password step. No password POST occurred in any passkey flow.
+- Only the OAuth provider was simulated in the isolated build. The callback, pending session, Enpass TOTP and session upgrade ran through the real authentication stack. The test provider was removed afterward.
+
+For regressions, distinguish steps by Continue and password visibility. A passkey button appears on both. The manual test clicked the matching suggestion. An unchanged email alone cannot prove that Enpass applied the selection internally.

@@ -109,8 +109,8 @@ function parseSecureAuthEnv(
     { min: 0, max: 3600 }
   );
 
-  // Email-first login: /login asks for the email (with magic link and OAuth), then password
-  // and passkey. Runtime-overridable from the admin panel via `ui.login.twoStep`.
+  // Package default. SelahKeep explicitly selects twoStep on /login for saved logins
+  // and offers the passkey alongside email before the password document.
   const loginTwoStep = readBoolEnv(env, "AUTH_LOGIN_TWO_STEP", true);
 
   const passwordStrengthPosition = readEnumEnv(

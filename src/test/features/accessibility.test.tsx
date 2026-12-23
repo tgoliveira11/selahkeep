@@ -50,7 +50,7 @@ describe("accessibility", () => {
   });
 
   it("login page has no obvious axe violations", async () => {
-    const { container } = render(withSecureAuthUi(<LoginPage />));
+    const { container } = render(withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) })));
     expect(await axe(container)).toHaveNoViolations();
   });
 

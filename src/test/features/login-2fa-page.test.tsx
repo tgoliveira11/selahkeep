@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { LoginTwoFactorPage, SecureAuthUIProvider } from "@tgoliveira/secure-auth/react";
 import { testSecureAuthUiConfig } from "@/test/helpers/secure-auth-ui-config";
 
@@ -31,7 +31,7 @@ function renderTwoFactorPage() {
   );
 }
 
-describe("login 2FA page (secure-auth 0.5.0)", () => {
+describe("login 2FA page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -62,5 +62,27 @@ describe("login 2FA page (secure-auth 0.5.0)", () => {
     renderTwoFactorPage();
     await screen.findByRole("heading", { name: /two-factor verification/i });
     expect(screen.getByRole("button", { name: /continue/i })).toBeTruthy();
+  });
+
+  it.each(["credentials", "oauth"])("submits one complete %s code without a click", async (mode) => {
+    const { useSearchParams } = await import("next/navigation");
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams({ mode }) as ReturnType<typeof useSearchParams>
+    );
+    renderTwoFactorPage();
+    const input = await screen.findByLabelText("Authenticator code");
+    const submit = vi.spyOn(input.closest("form")!, "requestSubmit").mockImplementation(() => {});
+    vi.useFakeTimers();
+    try {
+      fireEvent.input(input, { target: { value: "12345" } });
+      vi.advanceTimersByTime(300);
+      expect(submit).not.toHaveBeenCalled();
+      fireEvent.input(input, { target: { value: "012345" } });
+      vi.advanceTimersByTime(300);
+      expect(submit).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+      submit.mockRestore();
+    }
   });
 });
