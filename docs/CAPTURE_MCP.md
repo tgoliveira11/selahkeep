@@ -79,3 +79,7 @@ A confirmed deposit causes one constant-byte write. The browser waits for local 
 ### Interrupted delivery
 
 An unlocked listener retries a dropped local port up to four times with backoff. Returning to the tab can restart disconnected listeners. No recurring inbox requests run. The normal unlock check still works without the extension. Each restored subscription checks once for missed deliveries. AI Capture shows a disconnection notice and keeps Check inbox available. Locking or replacing the owner cancels reconnection.
+
+## SelahKeep Capture MCP
+
+See the [client packaging guide](../docs/distribution/README.md). The npm client requires the Mac companion and Brave extension.

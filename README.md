@@ -371,3 +371,7 @@ Apply 0027_capture_inbox before deploying this build. Use Node 24 and the matchi
 ## Live Capture delivery on Mac
 
 The 0.2.0 extension needs both Brave Native Messaging registrations from the Mac installer. Restart the MCP client and reload open SelahKeep tabs after updating. See [Capture](docs/CAPTURE_MCP.md).
+
+## SelahKeep Capture MCP
+
+See the [client packaging guide](docs/distribution/README.md). The npm client requires the Mac companion and Brave extension.

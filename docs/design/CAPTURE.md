@@ -19,3 +19,7 @@ Enrollment confirms the destination beside the button and triggers an inbox chec
 ### Interrupted delivery
 
 An unlocked listener retries a dropped local port up to four times with backoff. Returning to the tab can restart disconnected listeners. No recurring inbox requests run. The normal unlock check still works without the extension. Each restored subscription checks once for missed deliveries. AI Capture shows a disconnection notice and keeps Check inbox available. Locking or replacing the owner cancels reconnection.
+
+## SelahKeep Capture MCP
+
+The public hero links to #mcp when Capture and API keys are enabled. A token-styled example shows manual and automatic delivery, the write-only boundary and setup and privacy links. This static section makes no API calls and leaves signed-in navigation unchanged.

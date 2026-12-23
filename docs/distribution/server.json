@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tgoliveira11/selahkeep-capture-mcp",
+  "title": "SelahKeep Capture MCP",
+  "description": "Save a selected reply as an encrypted SelahKeep note. Requires the Mac companion and Brave.",
+  "version": "0.2.0",
+  "websiteUrl": "https://www.selahkeep.com/#mcp",
+  "repository": {
+    "url": "https://github.com/tgoliveira11/selahkeep",
+    "source": "github",
+    "subfolder": "packages/selahkeep-capture-mcp"
+  },
+  "packages": [{
+    "registryType": "npm",
+    "identifier": "@tgoliveira/selahkeep-capture-mcp",
+    "version": "0.2.0",
+    "transport": {"type": "stdio"}
+  }]
+}

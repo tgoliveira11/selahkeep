@@ -24,6 +24,12 @@ export default function HomePage() {
           <p className="intro">{copy.hero.subtitle}</p>
           <PublicCtaButtons className="flex flex-wrap items-center gap-3" />
           <p className="proof">{copy.hero.reassurance}</p>
+          {capture && (
+            <a className="capture-link" href="#mcp">
+              Save replies with Capture MCP{" "}
+              <span aria-hidden="true">↓</span>
+            </a>
+          )}
         </div>
         <VaultIllustration />
       </section>
@@ -66,20 +72,45 @@ export default function HomePage() {
             </article>
           ))}
         </div>
-        {capture && (
-          <div className="capture-band">
-            <div>
-              <div className="edition">AI Capture · Mac + Brave</div>
-              <h3>Keep a reply from Codex.</h3>
-            </div>
-            <p>
-              Review an answer before saving, or enable an encrypted inbox for
-              later. The Capture tool can send a new response without reading
-              your other notes.
-            </p>
-          </div>
-        )}
       </section>
+      {capture && (
+        <section
+          id="mcp"
+          className="capture-band"
+          aria-labelledby="capture-name"
+        >
+          <div>
+            <div className="edition" id="capture-name">SelahKeep Capture MCP</div>
+            <h2>
+              From Codex to <em>your vault.</em>
+            </h2>
+            <p>
+              Ask Codex to save a reply as a new encrypted note. Capture can’t
+              list, read or edit your existing notes.
+            </p>
+            <a
+              className="capture-link"
+              href="https://github.com/tgoliveira11/selahkeep/blob/main/docs/CAPTURE_MCP.md"
+            >
+              Set up Capture on Mac with Brave <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div className="capture-example">
+            <div className="edition">Example request</div>
+            <blockquote>
+              “Save that weekly reflection as a note in SelahKeep.”
+            </blockquote>
+            <p>
+              Review it first or turn on automatic delivery. Your Mac encrypts
+              the reply before upload. If your vault is locked, the note appears
+              when you unlock it.
+            </p>
+            <a className="capture-link" href="/capture-privacy">
+              How Capture protects your notes <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+      )}
       <section id="security" className="spread">
         <div>
           <div className="edition">Two layers of protection</div>
