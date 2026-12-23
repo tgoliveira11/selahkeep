@@ -67,7 +67,7 @@ export default function HomePage() {
           ))}
         </div>
         {capture && (
-          <aside className="capture-band">
+          <div className="capture-band">
             <div>
               <div className="edition">AI Capture · Mac + Brave</div>
               <h3>Keep a reply from Codex.</h3>
@@ -77,7 +77,7 @@ export default function HomePage() {
               later. The Capture tool can send a new response without reading
               your other notes.
             </p>
-          </aside>
+          </div>
         )}
       </section>
       <section id="security" className="spread">
