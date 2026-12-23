@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SelahKeep Capture",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnbuVWzSqToTnagQHLzhgIFgc/aGpgsYLYKeQkbWjF12DeZDnaDZ7JyiyOGz+0pu2bMV+74FnTVnPtbNO6Vrl3ZkzN+YKEtZIS41IkIdbeKX3JOx0+MIi186S6mcTL1D2bCAdPecresMGGh4M68ixbyOS5ArHrPTLg3FEPyl2nAp7AYevDQyrqyscAREK98Yw3o6fSwcenZAHGXeauaPNXRDIr/w3ymdsejvBu3j76w2lAqeBNEvOi3wAuWlrFQz8gWDMwg/xKKRTk7j8lqMiYabvl3JW9rNjvnki1cHahM8Hh1Ig4n3Aqzu/gg1qfVw/PWHdefmiKdvqNRmbKrSb+wIDAQAB",
   "permissions": [
     "nativeMessaging"

@@ -15,7 +15,7 @@ if (JSON.stringify(manifest.permissions) !== '["nativeMessaging"]' ||
     worker.includes("localhost")) throw new Error("Unexpected store configuration");
 // Chrome Web Store assigns the signing identity to the draft.
 delete manifest.key;
-manifest.description = "Review a response from your local MCP client before saving it as an encrypted SelahKeep note. Requires the Mac companion.";
+manifest.description = "Save MCP responses as encrypted notes in SelahKeep. Review manually or enable automatic delivery. Requires the Mac companion.";
 manifest.icons = {};
 for (const size of [16, 32, 48, 128]) {
   const name = "capture-" + size + ".png";

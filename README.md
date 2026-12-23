@@ -367,3 +367,7 @@ After `npm ci` on macOS with zip available, run `node packages/selahkeep-capture
 ## Automatic Capture and public home
 
 Apply 0027_capture_inbox before deploying this build. Use Node 24 and the matching Mac companion. See [Capture setup](docs/CAPTURE_MCP.md) for enrollment. Existing manual connections remain available.
+
+## Live Capture delivery on Mac
+
+The 0.2.0 extension needs both Brave Native Messaging registrations from the Mac installer. Restart the MCP client and reload open SelahKeep tabs after updating. See [Capture](docs/CAPTURE_MCP.md).

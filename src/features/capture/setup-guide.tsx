@@ -32,9 +32,11 @@ export function CaptureSetupGuide() {
           For automatic delivery, update the Mac companion, unlock your vault
           and open AI Capture. Choose Automatic encrypted inbox and Enable
           automatic inbox. Reload SelahKeep and restart Codex. A stored receipt
-          means your response is encrypted on the server. It becomes a note on
-          the next unlock. Only one account can receive automatic submissions
-          from this Mac at a time.
+          means your response is encrypted on the server. With extension 0.2.0
+          and the updated companion, it appears in an open vault automatically.
+          Otherwise it imports on unlock. Choose Check inbox if you missed a
+          delivery. Only one account can receive automatic submissions from this
+          Mac at a time.
         </p>
       </header>
       <ol className="list-decimal space-y-6 pl-6 marker:font-semibold marker:text-[var(--primary)]">

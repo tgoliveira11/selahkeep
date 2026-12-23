@@ -47,3 +47,65 @@ chrome.runtime.onMessageExternal.addListener((message, sender, respond) => {
     return false;
   }
 });
+
+// This port accepts no commands. Keep event frames separate from RPC replies.
+const subscribers = new Set();
+let events;
+let ready = false;
+chrome.runtime.onConnectExternal.addListener((client) => {
+  const sender = client.sender;
+  if (
+    client.name !== "inbox-v1" ||
+    sender?.origin !== allowed ||
+    sender.frameId !== 0 ||
+    !sender.tab ||
+    !sender.url?.startsWith(allowed + "/")
+  ) {
+    client.disconnect();
+    return;
+  }
+  subscribers.add(client);
+  client.onDisconnect.addListener(() => {
+    subscribers.delete(client);
+    if (!subscribers.size) {
+      const previous = events;
+      events = undefined;
+      ready = false;
+      previous?.disconnect();
+    }
+  });
+  if (events) {
+    if (ready) client.postMessage("ready");
+    return;
+  }
+  try {
+    const channel = chrome.runtime.connectNative(
+      "com.selahkeep.capture.events",
+    );
+    events = channel;
+    channel.onMessage.addListener((event) => {
+      if (events !== channel || (event !== "ready" && event !== "inbox"))
+        return;
+      if (event === "ready") ready = true;
+      if (ready)
+        for (const tab of subscribers) {
+          try {
+            tab.postMessage(event);
+          } catch {
+            subscribers.delete(tab);
+          }
+        }
+    });
+    channel.onDisconnect.addListener(() => {
+      void chrome.runtime.lastError;
+      if (events !== channel) return;
+      events = undefined;
+      ready = false;
+      for (const tab of subscribers) tab.disconnect();
+      subscribers.clear();
+    });
+  } catch {
+    subscribers.delete(client);
+    client.disconnect();
+  }
+});

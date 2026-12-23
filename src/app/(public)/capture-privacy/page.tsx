@@ -31,7 +31,9 @@ export default function CapturePrivacyPage() {
           If you enable the automatic inbox, the Mac encrypts each submitted
           response before uploading it directly, even while the vault is locked.
           The server retains the encrypted response and protected inbox key
-          until import. At unlock your browser creates the encrypted note and
+          for import. After storage the companion signals the extension using a fixed
+          local marker. This notice carries no response text, account identifier or key.
+          While unlocked or on the next unlock, your browser creates the encrypted note and
           clears the pending response. Revoking a device stops new deliveries
           and preserves earlier ones.
         </p>

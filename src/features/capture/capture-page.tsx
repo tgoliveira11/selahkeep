@@ -171,7 +171,7 @@ function Review({ owner, account }: { owner: string; account: string }) {
           setEnrollment(
             "Automatic inbox enabled on this Mac for " +
               account +
-              ". New captures import when you unlock. If the vault is already open, choose Check inbox above.",
+              ". New captures import automatically while your vault is open or at the next unlock. Use Check inbox if a notification is missed.",
           );
           window.dispatchEvent(new Event("selahkeep:inbox-enabled"));
         } else if (action === "pair") {

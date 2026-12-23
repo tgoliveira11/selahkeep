@@ -1,3 +1,4 @@
+import { signalInbox } from "./signal.mjs";
 import { deposit } from "./inbox.mjs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -12,7 +13,7 @@ const name = "selahkeep_save_response";
 const tool = {
   name,
   description:
-    "Send only the explicitly requested response. stored means encrypted server inbox, imported at vault unlock. submitted means manual review required in AI Capture within two minutes. Never claim an indexed note from these receipts.",
+    "Send only the explicitly requested response. stored means encrypted server inbox, imported when the open vault receives the signal or at unlock. submitted means manual review required in AI Capture within two minutes. Never claim an indexed note from these receipts.",
   inputSchema: {
     type: "object",
     properties: {
@@ -74,6 +75,7 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     [...text].length <= 32000 &&
     Buffer.byteLength(text) <= 65536;
   let status = ok ? await deposit(text) : "not_completed";
+  if (status === "stored") signalInbox();
   if (status === "manual")
     status = (await offer(text)) ? "submitted" : "not_completed";
   return {
