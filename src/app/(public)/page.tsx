@@ -77,12 +77,12 @@ export default function HomePage() {
         <section
           id="mcp"
           className="capture-band"
-          aria-labelledby="capture-heading"
+          aria-labelledby="capture-name"
         >
           <div>
-            <div className="edition">AI Capture · Mac + Brave</div>
-            <h2 id="capture-heading">
-              SelahKeep <em>Capture MCP</em>
+            <div className="edition" id="capture-name">SelahKeep Capture MCP</div>
+            <h2>
+              From Codex to <em>your vault.</em>
             </h2>
             <p>
               Ask Codex to save a reply as a new encrypted note. Capture can’t
@@ -92,7 +92,7 @@ export default function HomePage() {
               className="capture-link"
               href="https://github.com/tgoliveira11/selahkeep/blob/main/docs/CAPTURE_MCP.md"
             >
-              Set up the Mac companion <span aria-hidden="true">↗</span>
+              Set up Capture on Mac with Brave <span aria-hidden="true">↗</span>
             </a>
           </div>
           <div className="capture-example">
