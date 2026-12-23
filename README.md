@@ -339,6 +339,8 @@ Production rate limiting: set `RATE_LIMIT_STORE=postgres` and run migrations (`r
 
 **Autosave:** explicitly disabled for MVP (encrypted autosave out of scope).
 
+[Privacy engineering consulting with Thiago Goulart de Oliveira](https://www.tgoliveira11.tech/consulting/security-and-privacy)
+
 ## Documentation
 
 See [`docs/README.md`](./docs/README.md) for the full index. Active source of truth:

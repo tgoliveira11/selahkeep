@@ -94,6 +94,7 @@ export default function HomePage() {
             >
               Set up Capture on Mac with Brave <span aria-hidden="true">↗</span>
             </a>
+            <a className="capture-link" href="https://www.tgoliveira11.tech/consulting/security-and-privacy" target="_blank" rel="noopener noreferrer">Privacy engineering consulting ↗</a>
           </div>
           <div className="capture-example">
             <div className="edition">Example request</div>
