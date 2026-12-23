@@ -189,3 +189,34 @@ it("keeps the public notebook interactive without fetching private data", () => 
     fetchSpy.mockRestore();
   }
 });
+
+it.each([
+  ["true", "true", true],
+  ["false", "true", false],
+  ["true", "false", false],
+] as const)(
+  "gates the MCP showcase for Capture %s and API keys %s",
+  (capture, keys, enabled) => {
+    vi.stubEnv("SELAHKEEP_CAPTURE_ENABLED", capture);
+    vi.stubEnv("AUTH_API_KEYS_ENABLED", keys);
+    try {
+      render(<HomePage />);
+      const link = screen.queryByRole("link", {
+        name: /save replies with capture mcp/i,
+      });
+      const section = screen.queryByRole("region", {
+        name: "SelahKeep Capture MCP",
+      });
+      if (enabled) {
+        expect(link).toHaveAttribute("href", "#mcp");
+        expect(section).toHaveAttribute("id", "mcp");
+        expect(screen.getByText(/can’t list, read or edit/)).toBeVisible();
+      } else {
+        expect(link).toBeNull();
+        expect(section).toBeNull();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  },
+);

@@ -157,3 +157,7 @@ Below 480px the signed-in header keeps the brand mark and accessible product nam
 ## Automatic Capture and public home
 
 The signed-out Stillness home pairs an illustrated journal with a local sample notebook, feature links and privacy FAQ. The demo uses fictional data. AI Capture offers manual review and an optional Automatic encrypted inbox for one account per Mac. Enroll while unlocked. The server accepts encrypted submissions while locked and the browser imports on unlock. Connected devices distinguishes manual and automatic credentials.
+
+## SelahKeep Capture MCP
+
+The public hero links to #mcp when Capture and API keys are enabled. A token-styled example shows manual and automatic delivery, the write-only boundary and setup and privacy links. This static section makes no API calls and leaves signed-in navigation unchanged.

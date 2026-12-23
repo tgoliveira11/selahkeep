@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Highlight SelahKeep Capture MCP on the signed-out showcase and prepare a standalone macOS stdio package with an MCP Registry manifest.
+
 - Restore interrupted AI Capture event ports, recover missed deliveries on reconnection and show connection failures on the Capture page.
 
 - Capture 0.2.0 delivers local inbox notices to unlocked vaults. Check inbox and unlock still recover missed submissions without periodic reads.
