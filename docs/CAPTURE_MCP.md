@@ -38,7 +38,9 @@ codex -c 'mcp_servers.selahkeep_capture.command="node"' -c "mcp_servers.selahkee
 
 The native host uses the same generic-password Keychain APIs as Outpost. The API key never enters the MCP process, TOML, browser storage or command arguments. There is no memory or file fallback. Only the API credential and its account and key identifiers are stored, never note or vault keys. Revocation invalidates the server key first. If local removal fails, use Keychain Access to delete the matching com.selahkeep.capture. item on the paired Mac. Revoke any orphaned server entry after failed pairing.
 
-After building, run `sh test-keychain.sh` in the MCP directory on macOS. Separate processes exercise creation, read, account separation, rotation and deletion using a unique synthetic item. The test binary is separate from the browser host.
+Receive checks only the exact account and origin attributes with user interaction disallowed. A missing item or failed lookup stops before consuming an offer. Never retry a failed preview by reading secret data. The local marker cannot establish that a server key is active. Preview does not contact the server. Only the authorization step and matching a key for local removal need to read credential data. Pairing and rotation write to Keychain. macOS may request permission for those operations, particularly after replacing an ad hoc signed binary. No credential migration or changes to the Keychain access list are required.
+
+After building, run `sh test-keychain.sh` in the MCP directory on macOS. Separate processes exercise creation, preview without secret reads, invalid actions, denied authorization, account separation, rotation and deletion using a unique synthetic item. The test binary is separate from the browser host.
 
 ## Deployment and rollback
 

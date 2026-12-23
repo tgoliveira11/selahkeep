@@ -366,3 +366,5 @@ See [`docs/VAULT_AUTO_LOCK_NORMALIZATION.md`](docs/VAULT_AUTO_LOCK_NORMALIZATION
 Capture requires a current owner and unlocked vault lease. A personal API key cannot unlock or recover the vault. Review state is scoped to the lease epoch. The existing note, version and index encryption formats are unchanged. See [capture setup and release gates](docs/CAPTURE_MCP.md).
 
 Both Mac capture builds require a per-account and per-origin Keychain item for the personal API credential. The native host never forwards this credential to the MCP server.
+
+AI Capture preview requests only Keychain attributes for the active account and service with interaction disabled. It fails closed on lookup errors. Metadata is a local routing check, never an authorization grant. A stale item may still permit a local preview after server revocation, as before. Saving still requires the credential, a valid server ticket, session and vault ownership checks. No plaintext or keys are cached to bypass prompts.

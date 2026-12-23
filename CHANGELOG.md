@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Avoid requesting Keychain secrets when previewing an AI Capture response. Keep authentication for saving and managing credentials.
+
 - Separate AI Capture from note and board sharing, hide disabled tools and add a personal setup guide with session-based connection feedback.
 
 - Add an admin guide for installing the Brave extension, pairing the Mac companion and saving an assistant response via MCP.

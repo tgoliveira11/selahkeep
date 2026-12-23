@@ -88,6 +88,12 @@ codex mcp get selahkeep_capture`}</code>
             the companion keeps it in macOS Keychain. Never paste a key into
             chat.
           </p>
+          <p>
+            The updated Mac companion checks the local pairing for a preview
+            without reading your API key. macOS may ask for Keychain access
+            when you save a note or manage a connection. Enter your password
+            only in a trusted macOS prompt for an action you started.
+          </p>
         </li>
         <li className="space-y-2 pl-2">
           <h2 className="text-lg font-semibold tracking-tight">
