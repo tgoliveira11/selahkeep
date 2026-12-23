@@ -363,3 +363,7 @@ Run `sh scripts/capture-demo.sh` for disposable local testing. For a trusted per
 ### Capture store package
 
 After `npm ci` on macOS with zip available, run `node packages/selahkeep-capture-mcp/package-store.mjs`. The output is `packages/selahkeep-capture-mcp/dist/SelahKeep-Capture.zip`. Follow [the distribution checklist](docs/CAPTURE_MCP.md#store-distribution) before submission.
+
+## Automatic Capture and public home
+
+Apply 0027_capture_inbox before deploying this build. Use Node 24 and the matching Mac companion. See [Capture setup](docs/CAPTURE_MCP.md) for enrollment. Existing manual connections remain available.

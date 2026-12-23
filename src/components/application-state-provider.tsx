@@ -13,6 +13,7 @@ export type ApplicationState = {
   features: {
     preferences: boolean;
     capture?: boolean;
+    captureInbox?: boolean;
     integrations?: boolean;
     portableVaultBroker: {
       enabled: boolean;

@@ -57,3 +57,11 @@ The ZIP excludes the unpacked key. The site, native host and registration pin st
 Admin → Set up AI Capture opens `/admin/capture`. It explains store installation, the separate Mac companion, Codex registration, pairing and revocation. The guide never contacts the extension or requests notes. Open AI Capture leads to the separate personal review flow.
 
 Account separates AI Capture from note and board integrations. The Capture card links to `/capture` and the shared guide at `/capture/setup`. Connection status reflects actions in the current session. Incoming response and Connected devices use explicit requests. Disabled tools have no card. Direct links to disabled sharing return to Account.
+
+## Automatic Capture and public home
+
+The preceding review instructions apply to manual mode. For automatic delivery, install the current companion with its locked dependencies and production host. Replacing an ad hoc signed host may require reauthorization. Restart Brave and Codex. With the vault unlocked, choose AI Capture → Automatic encrypted inbox → Enable automatic inbox. Reload the app. Enroll only on a trusted Mac. All clients granted the tool can now submit new responses without review to this one destination, even with the browser closed. Enabling another destination replaces the local selection. Revoke obsolete keys under Connected devices.
+
+The MCP returns stored only after the server acknowledges encrypted storage. It cannot verify later import. The Mac may shut down after this receipt. Without enrollment, submitted indicates a two-minute manual handoff. For not_completed check the connection and pending notes before retrying. Repeating a submission may create a second note. Background access fails closed on Keychain denial.
+
+Open the vault to import up to ten entries per batch. If already open, lock and unlock again. Check inbox continues after a full batch. There is no background polling. Failed entries stay encrypted and can delay subsequent imports. Revocation blocks future deliveries and preserves queued items. For rollback disable Capture, revert the application and companion together, retain the tables and protected keys for recovery.

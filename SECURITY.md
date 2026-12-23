@@ -368,3 +368,7 @@ Capture requires a current owner and unlocked vault lease. A personal API key ca
 Both Mac capture builds require a per-account and per-origin Keychain item for the personal API credential. The native host never forwards this credential to the MCP server.
 
 AI Capture preview requests only Keychain attributes for the active account and service with interaction disabled. It fails closed on lookup errors. Metadata is a local routing check, never an authorization grant. A stale item may still permit a local preview after server revocation, as before. Saving still requires the credential, a valid server ticket, session and vault ownership checks. No plaintext or keys are cached to bypass prompts.
+
+## Automatic Capture and public home
+
+The unlocked browser creates a separate RSA-OAEP 3072 recipient. AES-GCM under the current vault key protects PKCS8 with fresh IV and authenticated data JSON [“selahkeep:inbox:v1”, owner, recipient]. The Mac pins the public key at enrollment. Each compact JWE uses RSA-OAEP-256 and A256GCM with recipient and note IDs in the protected header. Only a current unlocked lease may import. Account login, passkey and recovery envelopes are unchanged.

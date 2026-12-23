@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 interface PublicCtaButtonsProps {
   className?: string;
@@ -8,14 +7,25 @@ interface PublicCtaButtonsProps {
 /** Shared primary CTAs for public/marketing pages. */
 export function PublicCtaButtons({ className }: PublicCtaButtonsProps) {
   return (
-    <div className={className ?? "flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center"}>
-      <Link prefetch={false} href="/register" className="sm:min-w-[160px]">
-        <Button className="w-full">Create account</Button>
+    <div
+      className={
+        className ??
+        "flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center"
+      }
+    >
+      <Link
+        prefetch={false}
+        href="/register"
+        className="rounded-lg bg-[var(--primary-solid)] px-5 py-3 text-center font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-hover)]"
+      >
+        Create account <span aria-hidden="true">→</span>
       </Link>
-      <Link prefetch={false} href="/login" className="sm:min-w-[160px]">
-        <Button variant="secondary" className="w-full">
-          Sign in
-        </Button>
+      <Link
+        prefetch={false}
+        href="/login"
+        className="rounded-lg border border-[var(--border-2)] px-5 py-3 text-center font-semibold hover:bg-[var(--lilac)]"
+      >
+        Sign in
       </Link>
     </div>
   );

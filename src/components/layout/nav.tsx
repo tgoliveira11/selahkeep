@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOutAccount, signOutWithRedirect, useAfterLogoutPath } from "@/lib/auth/sign-out-client";
+import {
+  signOutAccount,
+  signOutWithRedirect,
+  useAfterLogoutPath,
+} from "@/lib/auth/sign-out-client";
 import { isFullyAuthenticatedSession } from "@/lib/auth/session-state";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -53,13 +57,17 @@ export function Nav() {
         // the sticky header. Logged-out marketing keeps its card header.
         authenticated
           ? "authenticated-header border-b border-[var(--border)] bg-[var(--background)]"
-          : "bg-[var(--card)] border-b border-[var(--border)]"
+          : "bg-[var(--card)] border-b border-[var(--border)]",
       )}
     >
       <div
         className={cn(
           "flex items-center justify-between gap-3 px-4",
-          authenticated ? "h-16 md:px-6 lg:px-8" : "mx-auto max-w-4xl py-3"
+          authenticated
+            ? "h-16 md:px-6 lg:px-8"
+            : pathname === "/"
+              ? "mx-auto max-w-[76rem] py-4 sm:px-6 lg:px-8"
+              : "mx-auto max-w-4xl py-3",
         )}
       >
         <Link
@@ -67,13 +75,26 @@ export function Nav() {
           className={cn(
             "flex items-center gap-2 text-lg font-semibold text-[var(--primary)]",
             // On desktop the sidebar carries the brand for authenticated users.
-            authenticated && "md:hidden"
+            authenticated && "md:hidden",
           )}
         >
           <AppMark size={28} />
-          <span className={authenticated ? "max-[480px]:sr-only" : undefined}>{PRODUCT_NAME}</span>
+          <span className={authenticated ? "max-[480px]:sr-only" : undefined}>
+            {PRODUCT_NAME}
+          </span>
         </Link>
 
+        {!authenticated && pathname === "/" && (
+          <nav
+            aria-label="On this page"
+            className="hidden gap-7 text-sm font-medium md:flex"
+          >
+            <a href="#notebook">Demo</a>
+            <a href="#features">Features</a>
+            <a href="#security">Security</a>
+            <a href="#privacy">Privacy</a>
+          </nav>
+        )}
         {/* Desktop: search (left) and vault dock (right) share one toolbar row. */}
         {authenticated ? (
           <div
@@ -112,7 +133,8 @@ export function Nav() {
         ) : (
           <div className="flex items-center gap-2">
             <Link
-              prefetch={false} href="/register"
+              prefetch={false}
+              href="/register"
               className="hidden text-sm text-[var(--muted)] hover:text-[var(--foreground)] sm:inline"
             >
               Create account
@@ -134,70 +156,80 @@ export function Nav() {
             Workspace
           </p>
           <ul className="space-y-1">
-            {getLoggedInNavLinks().filter((link) => link.group === "core").map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={cn(
-                    "block rounded-[var(--radius)] px-3 py-3 text-sm",
-                    isLoggedInNavLinkActive(pathname, link.href)
-                      ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
-                      : ""
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {getLoggedInNavLinks()
+              .filter((link) => link.group === "core")
+              .map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={closeMenu}
+                    className={cn(
+                      "block rounded-[var(--radius)] px-3 py-3 text-sm",
+                      isLoggedInNavLinkActive(pathname, link.href)
+                        ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
+                        : "",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
 
           <p className="mt-4 px-3 pb-2 text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Vault protection
           </p>
           <ul className="space-y-1">
-            {getLoggedInNavLinks().filter((link) => link.group === "vault").map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={cn(
-                    "block rounded-[var(--radius)] px-3 py-3 text-sm",
-                    isLoggedInNavLinkActive(pathname, link.href)
-                      ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
-                      : ""
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {getLoggedInNavLinks()
+              .filter((link) => link.group === "vault")
+              .map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={closeMenu}
+                    className={cn(
+                      "block rounded-[var(--radius)] px-3 py-3 text-sm",
+                      isLoggedInNavLinkActive(pathname, link.href)
+                        ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
+                        : "",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
 
           <p className="mt-4 px-3 pb-2 text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Account security
           </p>
           <ul className="space-y-1">
-            {getLoggedInNavLinks().filter((link) => link.group === "account").map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={cn(
-                    "block rounded-[var(--radius)] px-3 py-3 text-sm",
-                    isLoggedInNavLinkActive(pathname, link.href)
-                      ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
-                      : ""
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {getLoggedInNavLinks()
+              .filter((link) => link.group === "account")
+              .map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={closeMenu}
+                    className={cn(
+                      "block rounded-[var(--radius)] px-3 py-3 text-sm",
+                      isLoggedInNavLinkActive(pathname, link.href)
+                        ? "bg-[var(--card-muted)] font-medium text-[var(--primary)]"
+                        : "",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
 
           <div className="mt-4 border-t border-[var(--border)] pt-4">
-            <Button variant="secondary" className="w-full" onClick={handleSignOut}>
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={handleSignOut}
+            >
               Sign out
             </Button>
           </div>

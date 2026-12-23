@@ -17,9 +17,9 @@ export function CaptureSetupGuide() {
           Set up AI Capture
         </h1>
         <p>
-          Send a Codex response to your own vault. You review it before saving.
-          The Capture tool cannot read your notes or check whether you saved the
-          response.
+          Send a Codex response to your own vault. Manual mode lets you review
+          it before saving. The Capture tool cannot read your notes or check
+          whether you saved the response.
         </p>
         <Link
           href="/capture"
@@ -28,6 +28,14 @@ export function CaptureSetupGuide() {
         >
           Open AI Capture
         </Link>
+        <p>
+          For automatic delivery, update the Mac companion, unlock your vault
+          and open AI Capture. Choose Automatic encrypted inbox and Enable
+          automatic inbox. Reload SelahKeep and restart Codex. A stored receipt
+          means your response is encrypted on the server. It becomes a note on
+          the next unlock. Only one account can receive automatic submissions
+          from this Mac at a time.
+        </p>
       </header>
       <ol className="list-decimal space-y-6 pl-6 marker:font-semibold marker:text-[var(--primary)]">
         <li className="space-y-2 pl-2">
@@ -90,9 +98,9 @@ codex mcp get selahkeep_capture`}</code>
           </p>
           <p>
             The updated Mac companion checks the local pairing for a preview
-            without reading your API key. macOS may ask for Keychain access
-            when you save a note or manage a connection. Enter your password
-            only in a trusted macOS prompt for an action you started.
+            without reading your API key. macOS may ask for Keychain access when
+            you save a note or manage a connection. Enter your password only in
+            a trusted macOS prompt for an action you started.
           </p>
         </li>
         <li className="space-y-2 pl-2">
@@ -105,8 +113,9 @@ codex mcp get selahkeep_capture`}</code>
             selahkeep_capture.
           </blockquote>
           <p>
-            Within two minutes, choose <strong>Receive response</strong> in AI
-            Capture. Check the destination and text, edit the title and choose{" "}
+            In manual mode, within two minutes, choose{" "}
+            <strong>Receive response</strong> in AI Capture. Check the
+            destination and text, edit the title and choose{" "}
             <strong>Save new note</strong> or Discard. The browser encrypts the
             note before upload. Verify the result in All notes.
           </p>

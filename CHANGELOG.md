@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add optional encrypted server delivery from AI Capture on Mac, including while locked. Import automatically at unlock. Requires migration 0027 and a companion update.
+- Refresh the signed-out home with an interactive sample notebook, feature guide and privacy FAQ.
+
 - Avoid requesting Keychain secrets when previewing an AI Capture response. Keep authentication for saving and managing credentials.
 
 - Separate AI Capture from note and board sharing, hide disabled tools and add a personal setup guide with session-based connection feedback.

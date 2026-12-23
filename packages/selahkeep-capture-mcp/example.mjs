@@ -18,9 +18,11 @@ try {
         "Uma resposta de exemplo.\n\nVocê pode editar este texto antes de salvar.",
     },
   });
-  if (result.structuredContent?.status !== "submitted")
+  if (result.structuredContent?.status === "stored")
+    console.log("Captura cifrada salva no servidor.");
+  else if (result.structuredContent?.status !== "submitted")
     throw new Error("Capture unavailable");
-  console.log("Clique em Receive response em até dois minutos.");
+  else console.log("Clique em Receive response em até dois minutos.");
   await new Promise((resolve) => setTimeout(resolve, 120000));
 } finally {
   await client.close();

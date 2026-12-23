@@ -16,7 +16,7 @@ if test -e "$hosts/$manifest" || test -e "$target" || codex mcp get selahkeep_ca
 fi
 mkdir -p "$root/SelahKeep" "$hosts"
 mkdir "$target"
-cp -R native extension package.json package-lock.json server.mjs server.test.mjs build.sh "$target/"
+cp -R native extension package.json package-lock.json server.mjs inbox.mjs server.test.mjs build.sh "$target/"
 cd "$target"
 npm ci --ignore-scripts --no-audit --no-fund
 sh build.sh production

@@ -31,9 +31,9 @@ func credentialQuery(_ owner: String) -> [String: Any] {
      kSecAttrService as String: "com.selahkeep.capture." + origin]
 }
 
-func store(_ value: Fields, owner: String) throws {
+func store(_ value: Fields, owner: String, slot: String? = nil) throws {
     guard value["ownerId"] == owner else { throw Failure.unavailable }
-    let query = credentialQuery(owner)
+    let query = credentialQuery(slot ?? owner)
     let data = try JSONEncoder().encode(value)
     let updates = [kSecValueData as String: data]
     let item = query.merging(updates) { _, new in new }
@@ -110,12 +110,71 @@ func receiveOffer() throws -> String {
     return text
 }
 
+// A dedicated item records the single, explicitly selected inbox for this Mac.
+// Its application password is never sent over stdio or exposed to the extension.
+let inboxSlot = "capture-inbox-v1"
+func enableInbox(_ msg: Fields, owner: String, code: String) async throws -> Fields {
+    guard let recipient = msg["recipient"], UUID(uuidString: recipient) != nil,
+          let wrapped = msg["wrapped"], let iv = msg["iv"],
+          let spki = msg["spki"], (500...600).contains(spki.count)
+          else { throw Failure.unavailable }
+    var key = try await request("redeem", ["code":code, "recipient":recipient,"wrapped":wrapped,"iv":iv])
+    guard key["ownerId"] == owner, key["rawKey"]?.hasPrefix("sp_") == true,
+          key["keyId"] != nil else { throw Failure.unavailable }
+    key["recipient"] = recipient
+    key["spki"] = spki
+    try store(key, owner: owner, slot: inboxSlot)
+    return ["inbox": "enabled"]
+}
+
+func writeLine(_ value: String) {
+    FileHandle.standardOutput.write(Data((value + "\n").utf8))
+}
+
+func deposit() async throws {
+    // Isolated, short-lived CLI process. Never prompt on a background submission.
+    guard SecKeychainSetUserInteractionAllowed(false) == errSecSuccess else { throw Failure.unavailable }
+    guard let key = try inboxCredential() else { writeLine("manual"); return }
+    try await sendDeposit(key)
+}
+
+func inboxCredential() throws -> Fields? {
+    var query = credentialQuery(inboxSlot)
+    query[kSecReturnData as String] = true
+    var result: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &result)
+    if status == errSecItemNotFound { return nil }
+    guard status == errSecSuccess, let data = result as? Data else { throw Failure.unavailable }
+    return try JSONDecoder().decode(Fields.self, from:data)
+}
+
+func sendDeposit(_ key: Fields) async throws {
+    guard let raw = key["rawKey"], raw.hasPrefix("sp_"), let recipient = key["recipient"],
+          let spki = key["spki"] else { throw Failure.unavailable }
+    let destination = try JSONEncoder().encode(["recipient":recipient, "spki":spki])
+    writeLine(String(decoding: destination, as: UTF8.self))
+    var line = Data()
+    while line.count < 90000 {
+        guard let part = try FileHandle.standardInput.read(upToCount:4096), !part.isEmpty else { throw Failure.unavailable }
+        line.append(part)
+        if line.last == 10 { break }
+    }
+    let item = try JSONDecoder().decode(Fields.self,from:line)
+    guard item.count == 3, item["recipient"] == recipient, let id=item["id"], UUID(uuidString:id) != nil,
+          let sealed=item["sealed"], sealed.range(of:"^[A-Za-z0-9_-]{1,320}\\.[A-Za-z0-9_-]{512}\\.[A-Za-z0-9_-]{16}\\.[A-Za-z0-9_-]{2,87382}\\.[A-Za-z0-9_-]{22}$",options:.regularExpression) != nil
+          else { throw Failure.unavailable }
+    let receipt = try await request("deposit",item,bearer:raw)
+    guard receipt["stored"] == "yes" else { throw Failure.unavailable }
+    writeLine("stored")
+}
+
 func handle(_ msg: Fields, readSecret: (String) throws -> Fields = load,
             receive: () throws -> String = receiveOffer) async throws -> Fields {
     guard let owner = msg["owner"], UUID(uuidString:owner) != nil else { throw Failure.unavailable }
     switch msg["action"] {
     case "pair":
         guard let code = msg["code"], code.count == 43 else { throw Failure.unavailable }
+        if msg["recipient"] != nil { return try await enableInbox(msg,owner:owner,code:code) }
         let key = try await request("redeem",["code":code])
         guard key["ownerId"] == owner, key["rawKey"]?.hasPrefix("sp_") == true,
               key["keyId"] != nil else { throw Failure.unavailable }
@@ -126,6 +185,12 @@ func handle(_ msg: Fields, readSecret: (String) throws -> Fields = load,
         return ["responseText": try receive()]
     case "forget":
         guard let id = msg["keyId"], UUID(uuidString: id) != nil else { throw Failure.unavailable }
+        if msg["mode"] == "inbox" {
+            if let key = try inboxCredential(), key["ownerId"] == owner, key["keyId"] == id {
+                try forget(inboxSlot)
+            }
+            return ["done":"yes"]
+        }
         let key = try readSecret(owner)
         if id == key["keyId"] { try forget(owner) }
         return ["done":"yes"]
@@ -199,13 +264,18 @@ func readExactly(_ n:Int) throws -> Data {
 #else
 @main struct CaptureHost {
     static func main() async {
+        if CommandLine.arguments.dropFirst().first == "--deposit" {
+            alarm(25)
+            try? await deposit()
+            return
+        }
         do { try verifyBrowser() } catch { return }
         while true {
             alarm(900)
             let msg: Fields
             do {
                 let n = try readExactly(4).withUnsafeBytes { Int($0.loadUnaligned(as:UInt32.self).littleEndian) }
-                guard n > 0, n <= 1024 else { return }
+                guard n > 0, n <= 4096 else { return }
                 msg = try JSONDecoder().decode(Fields.self,from:readExactly(n))
             } catch { return }
             alarm(30)

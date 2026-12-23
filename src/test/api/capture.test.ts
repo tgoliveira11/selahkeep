@@ -135,3 +135,16 @@ it("keeps native credentials separate and redacts failures", async () => {
     expect(await result.text()).not.toContain("private");
   }
 });
+
+it("rejects malformed inbox calls before authentication or database access", async () => {
+  const bearer = { authorization: "Bearer sp_" + secret };
+  for (const data of [
+    { id, recipient: id, body: "plain" },
+    { id, recipient: id, sealed: "invalid" },
+  ]) {
+    expect((await send("deposit", data, bearer)).status).toBe(400);
+  }
+  expect((await send("pending", {}, bearer)).status).toBe(403);
+  expect((await send("import", { body: "plain" })).status).toBe(400);
+  expect(enforceRateLimit).not.toHaveBeenCalled();
+});

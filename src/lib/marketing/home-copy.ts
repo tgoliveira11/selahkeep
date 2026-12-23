@@ -1,13 +1,13 @@
-import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/marketing/brand";
+import { PRODUCT_NAME } from "@/lib/marketing/brand";
 
 /** Marketing copy for the public home page (`/`). */
 export const homeCopy = {
   hero: {
     eyebrow: "Pause and keep what matters",
     title: PRODUCT_NAME,
-    subtitle: PRODUCT_TAGLINE,
-    reassurance:
-      "Your notes, prayers, and reflections are encrypted on your device before anything is saved. SelahKeep is built so our team cannot read your vault — only you can, after you unlock it.",
+    subtitle:
+      "A private notebook for prayers, daily entries and the stories you want to remember.",
+    reassurance: "Encrypted on your device. Only you can unlock your vault.",
   },
   features: {
     heading: "What you can do",
@@ -15,17 +15,17 @@ export const homeCopy = {
       {
         title: "Pause and reflect",
         description:
-          "Write prayers, journal entries, weekly reflections, and remembrance notes in a calm space made for thoughtful keeping.",
+          "Write prayers, journal entries and weekly reflections. Use a template to start or revisit a memory from an earlier entry.",
       },
       {
         title: "Keep everything in one vault",
         description:
-          "Store notes with categories, tags, attachments, and version history — all protected before they leave your browser.",
+          "Find notes with search and saved views. Keep categories, tags, attachments and version history together.",
       },
       {
         title: "Mark as resolved",
         description:
-          "When a prayer, reflection, or decision feels complete, mark it resolved so you can revisit that moment later.",
+          "Pin what needs attention. Mark a prayer as resolved and record what changed, or archive it for later.",
       },
       {
         title: "Organize with Kanban boards",
@@ -65,8 +65,7 @@ export const homeCopy = {
   deferred: {
     heading: "Not in this MVP",
     badge: "Coming later",
-    body:
-      "Import/export, optional community sharing, and advanced collaboration are planned for future phases.",
+    body: "Import/export, optional community sharing, and advanced collaboration are planned for future phases.",
   },
   account: {
     heading: "Why create an account?",

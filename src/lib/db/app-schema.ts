@@ -394,3 +394,23 @@ export const captureOperations = pgTable("capture_operations", {
   check("capture_operations_kind_check", sql`${t.kind} in ('pair', 'save')`),
   check("capture_operations_check", sql`${t.kind} = 'pair' or (${t.digest} is not null and ${t.keyId} is not null)`),
 ]);
+
+// Keep a sealed deposit readable after the submitting credential is revoked.
+export const captureRecipients = pgTable("capture_recipients", {
+  id: uuid("id").primaryKey(),
+  ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  keyId: uuid("key_id").notNull().unique(),
+  iv: text("iv").notNull(),
+  wrapped: text("wrapped").notNull(),
+}, t => [uniqueIndex("capture_recipients_owner_id_id_key").on(t.ownerId,t.id)]);
+
+export const captureInbox = pgTable("capture_inbox", {
+  id: uuid("id").primaryKey(),
+  ownerId: uuid("owner_id").notNull(),
+  recipient: uuid("recipient").notNull(),
+  sealed: text("sealed"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [
+  foreignKey({columns:[t.ownerId,t.recipient],foreignColumns:[captureRecipients.ownerId,captureRecipients.id]}).onDelete("cascade"),
+  index("capture_pending_owner").on(t.ownerId,t.createdAt).where(sql`${t.sealed} is not null`),
+]);

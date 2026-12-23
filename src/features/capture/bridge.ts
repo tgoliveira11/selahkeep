@@ -2,8 +2,15 @@ const storeExtension = "jlmfhmbefoolahhkcmfmogdmiifmmafg";
 const unpackedExtension = "mbadnlcmggaoiblppfepfnainkapgmbm";
 type Message =
   | { action: "receive" }
-  | { action: "pair"; code: string }
-  | { action: "forget"; keyId: string }
+  | {
+      action: "pair";
+      code: string;
+      recipient?: string;
+      spki?: string;
+      iv?: string;
+      wrapped?: string;
+    }
+  | { action: "forget"; mode?: "inbox"; keyId: string }
   | { action: "authorize"; digest: string; id: string };
 
 export async function handoff(
@@ -29,13 +36,18 @@ export async function handoff(
   )
     throw new Error("Bridge unavailable");
   const payload = { ...message, owner };
-  const result = await runtime.sendMessage(storeExtension, payload).catch((error: unknown) => {
-    // During migration only. Never replay after delivery or a native host failure.
-    if (!(error instanceof Error) ||
-        error.message !== "Could not establish connection. Receiving end does not exist.")
-      throw error;
-    return runtime.sendMessage(unpackedExtension, payload);
-  });
+  const result = await runtime
+    .sendMessage(storeExtension, payload)
+    .catch((error: unknown) => {
+      // During migration only. Never replay after delivery or a native host failure.
+      if (
+        !(error instanceof Error) ||
+        error.message !==
+          "Could not establish connection. Receiving end does not exist."
+      )
+        throw error;
+      return runtime.sendMessage(unpackedExtension, payload);
+    });
   switch (message.action) {
     case "receive":
       if (
@@ -54,7 +66,12 @@ export async function handoff(
         return result.ticket;
       break;
     case "pair":
-      if (result?.paired === "yes") return "";
+      if (
+        message.recipient
+          ? result?.inbox === "enabled"
+          : result?.paired === "yes"
+      )
+        return "";
       break;
     case "forget":
       return "";

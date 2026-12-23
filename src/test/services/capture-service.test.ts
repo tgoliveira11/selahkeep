@@ -3,6 +3,10 @@ import { captureService } from "@/modules/integrations/services/capture";
 import { prepareCapture } from "@/lib/crypto-client/capture";
 import { generateAesKey } from "@/lib/crypto-client/aes-gcm";
 
+vi.mock("@/modules/integrations/repositories/inbox", () => ({
+  inboxRepository: () => ({ recipientKeys: async () => new Set() }),
+}));
+
 const { repo, personal, enabled, audit } = vi.hoisted(() => ({
   repo: { issue: vi.fn(), consume: vi.fn(), claim: vi.fn(), save: vi.fn() },
   personal: {
