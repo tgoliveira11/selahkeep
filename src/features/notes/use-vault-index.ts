@@ -25,6 +25,12 @@ export function useVaultIndex(userId: string | null, vaultUnlocked: boolean) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  useEffect(() => {
+    const refresh = () => setReloadToken((value) => value + 1);
+    window.addEventListener("selahkeep:inbox-imported", refresh);
+    return () =>
+      window.removeEventListener("selahkeep:inbox-imported", refresh);
+  }, []);
   const ownershipRef = useRef(new AsyncOwnershipController());
 
   useEffect(() => {
@@ -44,23 +50,32 @@ export function useVaultIndex(userId: string | null, vaultUnlocked: boolean) {
         const { encryptedVaultIndex } = await vaultApi.getIndex();
         assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
         const decrypted = encryptedVaultIndex
-          ? await decryptVaultIndex(encryptedVaultIndex, userId!, ownership.lease.vaultKey)
+          ? await decryptVaultIndex(
+              encryptedVaultIndex,
+              userId!,
+              ownership.lease.vaultKey,
+            )
           : createEmptyVaultIndex();
         assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
         if (!cancelled) setIndex(decrypted);
       } catch (e) {
         if (!cancelled && !isAsyncOwnershipCancellation(e)) {
-          setError(e instanceof Error ? e.message : "Failed to load vault index");
+          setError(
+            e instanceof Error ? e.message : "Failed to load vault index",
+          );
           setIndex(null);
         }
       } finally {
-        if (!cancelled && ownershipRef.current.isCurrent(ownership.token)) setLoading(false);
+        if (!cancelled && ownershipRef.current.isCurrent(ownership.token))
+          setLoading(false);
       }
     }
 
     void load().catch((error: unknown) => {
       if (!isAsyncOwnershipCancellation(error)) {
-        setError(error instanceof Error ? error.message : "Failed to load vault index");
+        setError(
+          error instanceof Error ? error.message : "Failed to load vault index",
+        );
         setLoading(false);
       }
     });
@@ -76,7 +91,7 @@ export function useVaultIndex(userId: string | null, vaultUnlocked: boolean) {
         ownershipRef.current.invalidate();
         setIndex(null);
       }),
-    []
+    [],
   );
 
   useOnVaultLocked(() => {
@@ -94,13 +109,17 @@ export function useVaultIndex(userId: string | null, vaultUnlocked: boolean) {
         resourceId: "vault-index",
       });
 
-      const encrypted = await encryptVaultIndex(next, userId, ownership.lease.vaultKey);
+      const encrypted = await encryptVaultIndex(
+        next,
+        userId,
+        ownership.lease.vaultKey,
+      );
       assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
       await vaultApi.updateIndex(encrypted);
       assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
       setIndex(next);
     },
-    [userId]
+    [userId],
   );
 
   const mutateIndex = useCallback(
@@ -114,14 +133,18 @@ export function useVaultIndex(userId: string | null, vaultUnlocked: boolean) {
       const { encryptedVaultIndex } = await vaultApi.getIndex();
       assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
       const current = encryptedVaultIndex
-        ? await decryptVaultIndex(encryptedVaultIndex, userId, ownership.lease.vaultKey)
+        ? await decryptVaultIndex(
+            encryptedVaultIndex,
+            userId,
+            ownership.lease.vaultKey,
+          )
         : createEmptyVaultIndex();
       assertVaultAsyncOwnershipCurrent(ownershipRef.current, ownership);
       const next = mutate(current);
       await persistIndex(next);
       return next;
     },
-    [persistIndex, userId]
+    [persistIndex, userId],
   );
 
   return {

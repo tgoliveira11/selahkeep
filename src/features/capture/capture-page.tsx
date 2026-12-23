@@ -25,6 +25,7 @@ import {
   assertVaultAsyncOwnershipCurrent,
   captureVaultAsyncOwnership,
 } from "@/lib/application-state/vault-async-ownership";
+import { captureDigest } from "@/lib/validation/capture";
 import { handoff } from "./bridge";
 
 function leaseId() {
@@ -66,7 +67,8 @@ function Review({ owner, account }: { owner: string; account: string }) {
   }, []);
 
   async function run(
-    action: "receive" | "save" | "retry" | "pair" | "list" | "revoke",
+    action:
+      "enroll" | "receive" | "save" | "retry" | "pair" | "list" | "revoke",
     keyId?: string,
   ) {
     if (lock.current) return;
@@ -126,7 +128,25 @@ function Review({ owner, account }: { owner: string; account: string }) {
         setDraft(null);
         setMessage("Note saved. Only you can review your edits here.");
       } else {
-        if (action === "pair") {
+        if (action === "enroll") {
+          const { makeRecipient } =
+            await import("@/lib/crypto-client/capture-inbox");
+          check();
+          const { spki, ...fields } = await makeRecipient(
+            owner,
+            guard.lease.vaultKey,
+            check,
+          );
+          const digest = await captureDigest(fields);
+          check();
+          const { code } = await captureApi.enroll(digest);
+          check();
+          await handoff(owner, { action: "pair", code, spki, ...fields });
+          check();
+          setMessage(
+            "Automatic inbox enabled for this account. Reload SelahKeep and start a new Codex session.",
+          );
+        } else if (action === "pair") {
           const { code } = await captureApi.pair(keyId);
           check();
           await handoff(owner, { action, code });
@@ -136,9 +156,13 @@ function Review({ owner, account }: { owner: string; account: string }) {
         } else if (action === "revoke" && keyId) {
           await captureApi.revoke(keyId);
           check();
-          await handoff(owner, { action: "forget", keyId }).catch(
-            () => undefined,
-          );
+          await handoff(owner, {
+            action: "forget",
+            keyId,
+            ...(keys?.find((k) => k.keyId === keyId)?.inbox
+              ? { mode: "inbox" as const }
+              : {}),
+          }).catch(() => undefined);
           check();
           setPaired(false);
           setMessage("Access revoked.");
@@ -158,7 +182,12 @@ function Review({ owner, account }: { owner: string; account: string }) {
       }
       if (refreshingDevices) {
         setMessage((previous) =>
-          [previous, "Could not load devices. Choose Show connections to retry."].filter(Boolean).join(" "),
+          [
+            previous,
+            "Could not load devices. Choose Show connections to retry.",
+          ]
+            .filter(Boolean)
+            .join(" "),
         );
         return;
       }
@@ -206,6 +235,22 @@ function Review({ owner, account }: { owner: string; account: string }) {
             account. If you already paired this Mac, go straight to Incoming
             response.
           </p>
+          <details className="rounded-lg border border-[var(--border)] p-3">
+            <summary className="cursor-pointer font-medium">
+              Automatic encrypted inbox
+            </summary>
+            <p className="my-3 break-words text-sm">
+              Set {account} as the destination for this Mac. This replaces the
+              previous automatic destination. Anyone using this Mac account with
+              the MCP can submit new responses without review, even when the
+              vault is locked. They cannot read notes. The server stores
+              encrypted captures until your next vault unlock. Revoke unused
+              keys under Connected devices.
+            </p>
+            <Button disabled={busy} onClick={() => run("enroll")}>
+              Enable automatic inbox
+            </Button>
+          </details>
           <dl className="space-y-1 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
               <dt>Brave extension</dt>
@@ -303,7 +348,11 @@ function Review({ owner, account }: { owner: string; account: string }) {
           </>
         )}
 
-        <Link href="/notes" prefetch={false} className="block w-fit text-sm font-medium text-[var(--primary)]">
+        <Link
+          href="/notes"
+          prefetch={false}
+          className="block w-fit text-sm font-medium text-[var(--primary)]"
+        >
           View notes
         </Link>
       </Card>
@@ -313,8 +362,9 @@ function Review({ owner, account }: { owner: string; account: string }) {
             Connected devices
           </h2>
           <p className="text-sm text-[var(--muted)]">
-            Show connections to review expiry dates or revoke an old Mac.
-            Rotating a connection replaces its key on this Mac.
+            Show connections to review expiry dates or revoke an old Mac. For an
+            automatic inbox, enable a new destination before revoking its old
+            key. Rotate here sets up manual review.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -329,16 +379,19 @@ function Review({ owner, account }: { owner: string; account: string }) {
           {keys?.map((k) => (
             <div key={k.keyId} className="flex flex-wrap items-center gap-3">
               <span>
-                Mac · {k.keyId.slice(0, 8)} · expires{" "}
+                {k.inbox ? "Automatic inbox" : "Manual review"} · Mac ·{" "}
+                {k.keyId.slice(0, 8)} · expires{" "}
                 {new Date(k.expiresAt).toLocaleDateString()}
               </span>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => run("pair", k.keyId)}
-              >
-                Rotate here
-              </Button>
+              {!k.inbox && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => run("pair", k.keyId)}
+                >
+                  Rotate here
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 disabled={busy}

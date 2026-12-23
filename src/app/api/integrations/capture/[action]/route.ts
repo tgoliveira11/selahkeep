@@ -27,7 +27,8 @@ export async function POST(
   )
     return refuse(404);
 
-  const native = action === "redeem" || action === "authorize";
+  const bearer = action === "authorize" || action === "deposit";
+  const native = action === "redeem" || bearer;
   const origin = request.headers.get("origin");
   const auth = request.headers.get("authorization");
   if (
@@ -37,9 +38,7 @@ export async function POST(
   )
     return refuse(403);
   if (
-    action === "authorize"
-      ? !/^Bearer sp_[A-Za-z0-9_-]{43}$/.test(auth ?? "")
-      : auth !== null
+    bearer ? !/^Bearer sp_[A-Za-z0-9_-]{43}$/.test(auth ?? "") : auth !== null
   )
     return refuse(401);
   const size = Number(request.headers.get("content-length"));
@@ -47,7 +46,14 @@ export async function POST(
     !request.headers.get("content-type")?.startsWith("application/json") ||
     !Number.isSafeInteger(size) ||
     size < 2 ||
-    size > (action === "commit" ? 4000000 : 512)
+    size >
+      (action === "commit" || action === "import"
+        ? 4000000
+        : action === "deposit"
+          ? 90000
+          : action === "redeem"
+            ? 3200
+            : 512)
   )
     return refuse(400);
   const body = await request.json().catch(() => null);
@@ -58,18 +64,44 @@ export async function POST(
       ? undefined
       : (await requireFullyAuthenticatedUser()).id;
     await enforceRateLimit({
-      operation: action === "commit" ? "notes.mutate" : "integrations.mcp",
+      operation:
+        action === "commit" || action === "import"
+          ? "notes.mutate"
+          : "integrations.mcp",
       userId: owner,
       ip: getClientIp(request),
       endpoint: "capture." + action,
     });
-    if (action === "redeem")
-      return reply(await captureService.redeem(body.code));
+    if (action === "deposit")
+      return reply(
+        await captureService.deposit(
+          auth!.slice(7),
+          captureSchemas.deposit.parse(body),
+        ),
+      );
+    if (action === "redeem") {
+      const { code, ...fields } = captureSchemas.redeem.parse(body);
+      return reply(
+        "recipient" in fields
+          ? await captureService.redeem(code, fields)
+          : await captureService.redeem(code),
+      );
+    }
     if (action === "authorize")
       return reply(
         await captureService.authorize(auth!.slice(7), body.id, body.digest),
       );
     if (!owner) return refuse(401);
+    if (action === "enroll")
+      return reply(await captureService.pair(owner, undefined, body.digest));
+    if (action === "pending") return reply(await captureService.pending(owner));
+    if (action === "import")
+      return reply(
+        await captureService.import(
+          owner,
+          captureSchemas.import.parse(body).bundle,
+        ),
+      );
     if (action === "list") return reply(await captureService.list(owner));
     if (action === "pair")
       return reply(await captureService.pair(owner, body.replace));

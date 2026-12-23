@@ -1,3 +1,10 @@
+import { userRepository } from "@/server/repositories/user-repository";
+import { captureDigest } from "@/lib/validation/capture";
+import {
+  makeRecipient,
+  prepareDeposit,
+} from "@/lib/crypto-client/capture-inbox";
+import { CompactEncrypt } from "jose";
 import { it, vi, expect } from "vitest";
 import { captureService } from "@/modules/integrations/services/capture";
 import { getPostgresClient } from "@/lib/db/postgres-client";
@@ -139,6 +146,72 @@ it.skipIf(process.env.CAPTURE_DATABASE_TEST !== "1")(
     ).toHaveLength(0);
     await captureService.revoke(owner, rotated.keyId);
     expect((await captureService.list(owner)).keys).toHaveLength(0);
+    const { spki, ...fields } = await makeRecipient(owner, key, () => {});
+    const enrollment = await captureService.pair(
+      owner,
+      undefined,
+      await captureDigest(fields),
+    );
+    await expect(captureService.redeem(enrollment.code)).rejects.toThrow();
+    const mailbox = await captureService.redeem(enrollment.code, fields);
+    expect((await userRepository.findById(owner, true))?.hasCaptureInbox).toBe(
+      true,
+    );
+    const pub = await crypto.subtle.importKey(
+      "spki",
+      Buffer.from(spki, "base64url"),
+      { name: "RSA-OAEP", hash: "SHA-256" },
+      false,
+      ["encrypt"],
+    );
+    const recipient = fields.recipient;
+    const itemId = crypto.randomUUID();
+    const sealed = await new CompactEncrypt(new TextEncoder().encode(body))
+      .setProtectedHeader({
+        alg: "RSA-OAEP-256",
+        enc: "A256GCM",
+        kid: recipient,
+        jti: itemId,
+      })
+      .encrypt(pub);
+    const item = { recipient, id: itemId, sealed };
+    await expect(
+      captureService.deposit(mailbox.rawKey, { ...item, recipient: other }),
+    ).rejects.toThrow();
+    expect(await captureService.deposit(mailbox.rawKey, item)).toEqual({
+      stored: "yes",
+    });
+    await expect(
+      captureService.deposit(mailbox.rawKey, item),
+    ).rejects.toThrow();
+    expect((await captureService.pending(other)).item).toBeNull();
+    await captureService.revoke(owner, mailbox.keyId);
+    await expect(
+      captureService.deposit(mailbox.rawKey, { ...item, id: other }),
+    ).rejects.toThrow();
+    const pending = (await captureService.pending(owner)).item!;
+    expect(pending.sealed).toEqual(sealed);
+    const opened = await prepareDeposit(
+      owner,
+      { ...pending, sealed: pending.sealed! },
+      saved.encrypted_vault_index,
+      key,
+      () => {},
+    );
+    await expect(captureService.import(other, opened.bundle)).rejects.toThrow();
+    await expect(
+      captureService.import(owner, {
+        ...opened.bundle,
+        previous: "0".repeat(64),
+      }),
+    ).rejects.toThrow();
+    expect((await captureService.pending(owner)).item?.id).toBe(itemId);
+    const results = await Promise.allSettled(
+      [1, 2].map(() => captureService.import(owner, opened.bundle)),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect((await captureService.pending(owner)).item).toBeNull();
+    expect(await sql`select id from notes where id=${itemId}`).toHaveLength(1);
     vi.unstubAllEnvs();
   },
   20000,

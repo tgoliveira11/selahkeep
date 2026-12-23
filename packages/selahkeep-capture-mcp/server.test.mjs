@@ -46,3 +46,36 @@ test("stdio exposes only capture and never reflects content or accepts resource 
     await client.close();
   }
 });
+
+test("deposit binds the destination and note ID without revealing text", async () => {
+  const { sealResponse } = await import("./inbox.mjs");
+  const { compactDecrypt } = await import("jose");
+  const { publicKey, privateKey } = await crypto.subtle.generateKey(
+    {
+      name: "RSA-OAEP",
+      modulusLength: 3072,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    true,
+    ["encrypt", "decrypt"],
+  );
+  const spki = Buffer.from(
+    await crypto.subtle.exportKey("spki", publicKey),
+  ).toString("base64url");
+  const recipient = crypto.randomUUID();
+  const sample = "Private capture fixture";
+  const packet = await sealResponse({ recipient, spki }, sample);
+  assert.equal(JSON.stringify(packet).includes(sample), false);
+  const { protectedHeader, plaintext } = await compactDecrypt(
+    packet.sealed,
+    privateKey,
+  );
+  assert.deepEqual(protectedHeader, {
+    alg: "RSA-OAEP-256",
+    enc: "A256GCM",
+    kid: recipient,
+    jti: packet.id,
+  });
+  assert.equal(new TextDecoder().decode(plaintext), sample);
+});

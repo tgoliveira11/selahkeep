@@ -108,3 +108,7 @@ OAuth, HTTPS, and legacy clients have separate cryptographic boundaries.
 ## Experimental local capture
 
 Capture requires a current owner and unlocked vault lease. A personal API key cannot unlock or recover the vault. Review state is scoped to the lease epoch. The existing note, version and index encryption formats are unchanged. See [capture setup and release gates](../docs/CAPTURE_MCP.md).
+
+## Automatic Capture and public home
+
+The unlocked browser creates a separate RSA-OAEP 3072 recipient. AES-GCM under the current vault key protects PKCS8 with fresh IV and authenticated data JSON [“selahkeep:inbox:v1”, owner, recipient]. The Mac pins the public key at enrollment. Each compact JWE uses RSA-OAEP-256 and A256GCM with recipient and note IDs in the protected header. Only a current unlocked lease may import. Account login, passkey and recovery envelopes are unchanged.

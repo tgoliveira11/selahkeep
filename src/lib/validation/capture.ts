@@ -1,3 +1,4 @@
+import { recipientFields, depositSchema } from "./capture-inbox";
 import { z } from "zod";
 import { encryptedPayloadSchema } from "./encrypted-payload";
 import { createNoteSchema } from "./notes";
@@ -40,7 +41,14 @@ const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const id = z.guid();
 export const captureSchemas = {
   pair: z.object({ replace: id.optional() }).strict(),
-  redeem: z.object({ code: secret }).strict(),
+  enroll: z.object({ digest }).strict(),
+  redeem: z.union([
+    z.object({ code: secret }).strict(),
+    recipientFields.extend({ code: secret }).strict(),
+  ]),
+  deposit: depositSchema,
+  pending: z.object({}).strict(),
+  import: z.object({ bundle: captureBundle }).strict(),
   revoke: z.object({ keyId: id }).strict(),
   list: z.object({}).strict(),
   authorize: z.object({ id, digest }).strict(),

@@ -1,3 +1,5 @@
+import { inboxRepository } from "../repositories/inbox";
+import type { RecipientFields, Deposit } from "@/lib/validation/capture-inbox";
 import "server-only";
 import type { SecureAuthDbClient } from "@/lib/secure-auth-db";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -28,12 +30,65 @@ const secret = () => randomBytes(32).toString("base64url");
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 
+async function validateBundle(owner: string, bundle: CaptureBundle) {
+  const { note, version, index } = bundle;
+  assertNoteCreateAad(owner, note.id, note);
+  assertNoteVersionAad(owner, note.id, version.id, version);
+  assertVaultIndexAad(owner, index);
+  for (const data of [note, version]) {
+    for (const field of [
+      data.encryptedBody,
+      data.encryptedMetadata,
+      data.encryptedWrappedNoteKey,
+    ]) {
+      if (JSON.stringify(field).length > 100000)
+        throw new Error("Oversized payload");
+    }
+  }
+  if (
+    (await captureDigest(note.encryptedWrappedNoteKey)) !==
+    (await captureDigest(version.encryptedWrappedNoteKey))
+  )
+    throw new Error("Key mismatch");
+}
+
 export const captureService = {
+  async deposit(raw: string, item: Deposit) {
+    const principal = await (await keys(db)).verify(raw);
+    if (!principal) throw new Error("Invalid key");
+    const { ownerId, keyId } = principal;
+    await runInTransaction(async (tx) => {
+      await (await keys(tx)).lock(ownerId, keyId);
+      await inboxRepository(tx).deposit(ownerId, keyId, item);
+      await auditRepository.record("capture_deposited", ownerId, undefined, tx);
+    });
+    return { stored: "yes" };
+  },
+  async pending(owner: string) {
+    const [item] = await inboxRepository(db).pending(owner);
+    return { item: item ?? null };
+  },
+  async import(owner: string, bundle: CaptureBundle) {
+    await validateBundle(owner, bundle);
+    await runInTransaction(async (tx) => {
+      await inboxRepository(tx).consume(owner, bundle.note.id);
+      await captureRepository(tx).save(owner, bundle);
+      await auditRepository.record("capture_imported", owner, undefined, tx);
+    });
+    return { saved: true };
+  },
   async list(owner: string) {
     const rows = await (await keys(db)).list(owner);
-    return { keys: rows.map(({ keyId, expiresAt }) => ({ keyId, expiresAt })) };
+    const automatic = await inboxRepository(db).recipientKeys(owner);
+    return {
+      keys: rows.map(({ keyId, expiresAt }) => ({
+        keyId,
+        expiresAt,
+        ...(automatic.has(keyId) ? { inbox: true } : {}),
+      })),
+    };
   },
-  async pair(owner: string, replace?: string) {
+  async pair(owner: string, replace?: string, digest?: string) {
     const code = secret();
     await runInTransaction(async (tx) => {
       const personal = await keys(tx);
@@ -44,6 +99,7 @@ export const captureService = {
         ownerId: owner,
         keyId: replace,
         verifier: hash(code),
+        digest,
       });
       await auditRepository.record(
         "capture_pair_requested",
@@ -54,15 +110,22 @@ export const captureService = {
     });
     return { code };
   },
-  redeem(code: string) {
+  redeem(code: string, recipient?: RecipientFields) {
     return runInTransaction(async (tx) => {
       const repo = captureRepository(tx);
       const row = await repo.claim("pair", hash(code));
+      if (
+        (row.digest ?? null) !==
+        (recipient ? await captureDigest(recipient) : null)
+      )
+        throw new Error("Invalid pairing");
       const personal = await keys(tx);
       await repo.consume(row.id);
       if (row.keyId && !(await personal.revoke(row.ownerId, row.keyId)).length)
         throw new Error("Revoked");
       const key = await personal.issue(row.ownerId);
+      if (recipient)
+        await inboxRepository(tx).register(row.ownerId, key.keyId, recipient);
       await auditRepository.record(
         row.keyId ? "capture_key_rotated" : "capture_key_issued",
         row.ownerId,
@@ -97,25 +160,8 @@ export const captureService = {
     return { ticket };
   },
   async commit(owner: string, ticket: string, bundle: CaptureBundle) {
-    const { note, version, index } = bundle;
-    assertNoteCreateAad(owner, note.id, note);
-    assertNoteVersionAad(owner, note.id, version.id, version);
-    assertVaultIndexAad(owner, index);
-    for (const data of [note, version]) {
-      for (const field of [
-        data.encryptedBody,
-        data.encryptedMetadata,
-        data.encryptedWrappedNoteKey,
-      ]) {
-        if (JSON.stringify(field).length > 100000)
-          throw new Error("Oversized payload");
-      }
-    }
-    if (
-      (await captureDigest(note.encryptedWrappedNoteKey)) !==
-      (await captureDigest(version.encryptedWrappedNoteKey))
-    )
-      throw new Error("Key mismatch");
+    await validateBundle(owner, bundle);
+    const { note } = bundle;
     const digest = await captureDigest(bundle);
     return runInTransaction(async (tx) => {
       const repo = captureRepository(tx);

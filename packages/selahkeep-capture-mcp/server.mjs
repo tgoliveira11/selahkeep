@@ -1,3 +1,4 @@
+import { deposit } from "./inbox.mjs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -11,7 +12,7 @@ const name = "selahkeep_save_response";
 const tool = {
   name,
   description:
-    "Offer only the requested assistant response for private review. Ask the user to open SelahKeep Capture within two minutes. Submission does not confirm saving.",
+    "Send only the explicitly requested response. stored means encrypted server inbox, imported at vault unlock. submitted means manual review required in AI Capture within two minutes. Never claim an indexed note from these receipts.",
   inputSchema: {
     type: "object",
     properties: {
@@ -23,7 +24,10 @@ const tool = {
   outputSchema: {
     type: "object",
     properties: {
-      status: { type: "string", enum: ["submitted", "not_completed"] },
+      status: {
+        type: "string",
+        enum: ["submitted", "stored", "not_completed"],
+      },
     },
     required: ["status"],
     additionalProperties: false,
@@ -68,13 +72,14 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     text.isWellFormed() &&
     !text.includes("\0") &&
     [...text].length <= 32000 &&
-    Buffer.byteLength(text) <= 65536 &&
-    (await offer(text));
-  const status = ok ? "submitted" : "not_completed";
+    Buffer.byteLength(text) <= 65536;
+  let status = ok ? await deposit(text) : "not_completed";
+  if (status === "manual")
+    status = (await offer(text)) ? "submitted" : "not_completed";
   return {
     structuredContent: { status },
     content: [{ type: "text", text: status }],
-    isError: !ok,
+    isError: status === "not_completed",
   };
 });
 await server.connect(new StdioServerTransport());

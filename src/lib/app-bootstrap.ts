@@ -30,6 +30,7 @@ export type AppBootstrapSnapshot = {
   features: {
     preferences: boolean;
     capture?: boolean;
+    captureInbox?: boolean;
     integrations?: boolean;
     portableVaultBroker: {
       enabled: boolean;
@@ -48,18 +49,24 @@ function parsePositiveMinutes(value: unknown): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : null;
 }
 
-async function resolveAutoLockPreference(userId: string): Promise<number | null> {
+async function resolveAutoLockPreference(
+  userId: string,
+): Promise<number | null> {
   const services = await secureAuth.getServices();
   if (!services.userPreferencesService.isEnabled()) return null;
   const snapshot = await services.userPreferencesService.list(
     userId,
-    SELAHKEEP_PREFERENCES_NAMESPACE
+    SELAHKEEP_PREFERENCES_NAMESPACE,
   );
-  return parsePositiveMinutes(snapshot.entries[VAULT_AUTO_LOCK_MINUTES_PREFERENCE]);
+  return parsePositiveMinutes(
+    snapshot.entries[VAULT_AUTO_LOCK_MINUTES_PREFERENCE],
+  );
 }
 
 // Request-scoped only. Auth pages always need administrative overrides.
-export const resolveAuthUIConfig = cache(() => secureAuth.getResolvedUIConfig());
+export const resolveAuthUIConfig = cache(() =>
+  secureAuth.getResolvedUIConfig(),
+);
 
 /**
  * Resolves the complete non-secret first-frame state on the server. Decrypted notes,
@@ -69,12 +76,15 @@ export const resolveAuthUIConfig = cache(() => secureAuth.getResolvedUIConfig())
 export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
   // Absence can rule out a NextAuth session. Presence never establishes identity.
   const request = await headers();
-  const credentialFree = !request.has("cookie") && !request.has("authorization");
+  const credentialFree =
+    !request.has("cookie") && !request.has("authorization");
   const session = credentialFree ? null : await getAppSession();
   // A 2FA-pending account session is deliberately not an application owner yet.
   // This prevents vault metadata from entering the bootstrap before the account
   // authentication boundary is complete.
-  const ownerId = isFullyAuthenticatedSession(session) ? (session?.user?.id ?? null) : null;
+  const ownerId = isFullyAuthenticatedSession(session)
+    ? (session?.user?.id ?? null)
+    : null;
   // The anonymous shell has no auth forms. The auth layout resolves those separately.
   const uiConfig = credentialFree
     ? secureAuth.getPublicUIConfig()
@@ -92,7 +102,9 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
       adminAccess: false,
       features: {
         integrations: integrationsEnabled(),
-        capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
+        capture:
+          process.env.SELAHKEEP_CAPTURE_ENABLED === "true" &&
+          process.env.AUTH_API_KEYS_ENABLED === "true",
         preferences: uiConfig.preferences?.enabled === true,
         portableVaultBroker,
       },
@@ -100,17 +112,23 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
   }
 
   const deviceBindingId = await readVaultDeviceBindingIdFromCookies();
-  const [accountResult, vaultResult, preferenceResult] = await Promise.allSettled([
-    userRepository.findById(ownerId),
-    vaultService.getStatus(ownerId, deviceBindingId),
-    resolveAutoLockPreference(ownerId),
-  ]);
+  const [accountResult, vaultResult, preferenceResult] =
+    await Promise.allSettled([
+      userRepository.findById(
+        ownerId,
+        process.env.SELAHKEEP_CAPTURE_ENABLED === "true" &&
+          process.env.AUTH_API_KEYS_ENABLED === "true",
+      ),
+      vaultService.getStatus(ownerId, deviceBindingId),
+      resolveAutoLockPreference(ownerId),
+    ]);
 
   // Identity is the ownership root. Never render an authenticated tree when it
   // cannot be tied to the same durable account row.
   if (accountResult.status === "rejected" || !accountResult.value) {
     throw new Error("Account bootstrap is temporarily unavailable", {
-      cause: accountResult.status === "rejected" ? accountResult.reason : undefined,
+      cause:
+        accountResult.status === "rejected" ? accountResult.reason : undefined,
     });
   }
 
@@ -119,13 +137,19 @@ export async function resolveAppBootstrap(): Promise<AppBootstrapSnapshot> {
     session,
     ownerId,
     uiConfig,
-    vaultStatus: vaultResult.status === "fulfilled" ? vaultResult.value : "unavailable",
+    vaultStatus:
+      vaultResult.status === "fulfilled" ? vaultResult.value : "unavailable",
     vaultAutoLockUserMinutes:
-      preferenceResult.status === "fulfilled" ? preferenceResult.value : "unavailable",
+      preferenceResult.status === "fulfilled"
+        ? preferenceResult.value
+        : "unavailable",
     adminAccess: isPlatformAdminUser(accountResult.value, process.env),
     features: {
+      captureInbox: accountResult.value.hasCaptureInbox === true,
       integrations: integrationsEnabled(),
-      capture: process.env.SELAHKEEP_CAPTURE_ENABLED === "true" && process.env.AUTH_API_KEYS_ENABLED === "true",
+      capture:
+        process.env.SELAHKEEP_CAPTURE_ENABLED === "true" &&
+        process.env.AUTH_API_KEYS_ENABLED === "true",
       preferences: uiConfig.preferences?.enabled === true,
       portableVaultBroker,
     },

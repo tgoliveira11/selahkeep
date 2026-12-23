@@ -71,3 +71,7 @@ The optional local stdio tool hands a response to a native companion and an unlo
 The server bootstrap derives the sharing flag from `integrationsEnabled()`. The settings route checks the same flag before mounting the sharing client in `src/features/integrations`. The separate Capture layout gates review and setup on both Capture and SecureAuth API keys. Admin and Account reuse the guide in `src/features/capture`.
 
 For disabled sharing, the proxy redirects GET and HEAD after the pending 2FA gate and before the vault shell. The server page also guards access.
+
+## Automatic Capture and public home
+
+POST /api/integrations/capture/{action} supports authenticated enroll (envelope digest), native redeem (single-use code and wrapped recipient), deposit (SecureAuth device bearer and sealed JWE), pending (session, one owned envelope) and import (session, encrypted bundle). Only the Mac and unlocked browser process private text. The service and inbox repository enforce destination ownership. The database transaction consumes the envelope and writes note, version and encrypted index together. Bootstrap includes inbox eligibility in the account query. No idle polling or assistant retrieval endpoint.

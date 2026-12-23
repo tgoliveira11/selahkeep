@@ -2,6 +2,12 @@
   "name": "@selahkeep/capture-mcp",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs", "test": "node --test *.test.mjs" },
-  "dependencies": { "@modelcontextprotocol/sdk": "^1.29.0" }
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "jose": "6.3.1"
+  }
 }
