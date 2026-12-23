@@ -20,7 +20,10 @@ import { dispatchVaultStatus } from "@/features/vault/use-vault-client-status";
 
 const owner = crypto.randomUUID();
 vi.mock("@/components/application-state-provider", () => ({
-  useApplicationState: () => ({ ownerId: owner }),
+  useApplicationState: () => ({
+    ownerId: owner,
+    features: { capture: true, captureInbox: false },
+  }),
 }));
 vi.mock("@/features/capture/bridge", () => ({ handoff: vi.fn() }));
 
@@ -110,7 +113,12 @@ it("waits for explicit actions and reports observed connection status only", asy
   vi.spyOn(captureApi, "pair").mockResolvedValue({ code: "test" });
   vi.mocked(handoff).mockResolvedValueOnce("");
   render(<CapturePage />);
-  for (const name of ["AI Capture", "Connection", "Incoming response", "Connected devices"])
+  for (const name of [
+    "AI Capture",
+    "Connection",
+    "Incoming response",
+    "Connected devices",
+  ])
     expect(screen.getByRole("heading", { name })).toBeInTheDocument();
   expect(screen.getByText("Not verified this session")).toBeInTheDocument();
   expect(handoff).not.toHaveBeenCalled();
@@ -128,4 +136,29 @@ it("does not show an empty device list when the request fails", async () => {
   fireEvent.click(screen.getByText("Show connections"));
   await screen.findByText(/Could not load devices/);
   expect(screen.queryByText("No active connections.")).toBeNull();
+});
+
+it("revokes on the server without requesting Keychain access", async () => {
+  const keyId = crypto.randomUUID();
+  vi.spyOn(captureApi, "list")
+    .mockResolvedValueOnce({
+      keys: [{ keyId, inbox: true, expiresAt: "2027-03-01" }],
+    })
+    .mockResolvedValue({ keys: [] });
+  const revoke = vi.spyOn(captureApi, "revoke").mockResolvedValue({});
+  render(<CapturePage />);
+  fireEvent.click(screen.getByText("Show connections"));
+  fireEvent.click(await screen.findByText("Revoke"));
+  expect(await screen.findByText(/Access revoked on the server/)).toBeVisible();
+  expect(revoke).toHaveBeenCalledWith(keyId);
+  expect(handoff).not.toHaveBeenCalled();
+  vi.mocked(handoff).mockRejectedValueOnce(new Error("denied"));
+  fireEvent.click(screen.getByText("Remove revoked credential from this Mac"));
+  expect(await screen.findByText(/Access remains revoked/)).toBeVisible();
+  expect(handoff).toHaveBeenCalledWith(owner, {
+    action: "forget",
+    mode: "inbox",
+    keyId,
+  });
+  expect(revoke).toHaveBeenCalledTimes(1);
 });

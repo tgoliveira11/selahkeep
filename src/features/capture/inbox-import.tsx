@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { useApplicationState } from "@/components/application-state-provider";
 import { captureApi } from "@/lib/api-client/capture";
 import { vaultApi } from "@/lib/api-client/vault";
@@ -26,24 +27,35 @@ export function InboxImport() {
     snapshot,
     () => null,
   );
-  if (
-    !features?.capture ||
-    !features.captureInbox ||
-    !ownerId ||
-    !active?.startsWith(ownerId + "/")
-  )
+  if (!features?.capture || !ownerId || !active?.startsWith(ownerId + "/"))
     return null;
-  return <Drain key={active} owner={ownerId} />;
+  return (
+    <Drain key={active} owner={ownerId} eligible={!!features.captureInbox} />
+  );
 }
 
-function Drain({ owner }: { owner: string }) {
+function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
+  const onCapture = usePathname() === "/capture";
+  const [enabled, enable] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useLayoutEffect(() => {
+    function enrolled() {
+      enable(true);
+    }
+    window.addEventListener("selahkeep:inbox-enabled", enrolled);
+    return () =>
+      window.removeEventListener("selahkeep:inbox-enabled", enrolled);
+  }, []);
+  const automatic = eligible || enabled;
   const [again, retry] = useState(0);
   const [status, report] = useState("");
   useLayoutEffect(() => {
+    if (!automatic && !again) return;
     const controller = new AsyncOwnershipController();
     const session = snapshot();
     let live = true;
     async function pull() {
+      setBusy(true);
       let count = 0;
       try {
         while (live && count < 10) {
@@ -60,7 +72,9 @@ function Drain({ owner }: { owner: string }) {
                     count +
                     " new note" +
                     (count === 1 ? "." : "s.")
-                : "",
+                : again
+                  ? "No pending captures for this account."
+                  : "",
             );
             return;
           }
@@ -96,6 +110,8 @@ function Drain({ owner }: { owner: string }) {
           report(
             "AI Capture sync interrupted. Check your notes before resending.",
           );
+      } finally {
+        if (live && session && snapshot() === session) setBusy(false);
       }
     }
     queueMicrotask(() => {
@@ -105,12 +121,15 @@ function Drain({ owner }: { owner: string }) {
       live = false;
       controller.invalidate();
     };
-  }, [owner, again]);
-  return status ? (
+  }, [owner, again, automatic]);
+  return status || onCapture ? (
     <div role="status" className="mx-4 my-2 text-sm">
-      {status}{" "}
+      {busy
+        ? "Checking encrypted inbox…"
+        : status || "Expecting a response sent while the vault was open?"}{" "}
       <button
         type="button"
+        disabled={busy}
         className="text-[var(--primary)] underline"
         onClick={() => {
           report("");
@@ -119,9 +138,11 @@ function Drain({ owner }: { owner: string }) {
       >
         Check inbox
       </button>{" "}
-      <button type="button" onClick={() => report("")}>
-        Dismiss
-      </button>
+      {status && (
+        <button type="button" onClick={() => report("")}>
+          Dismiss
+        </button>
+      )}
     </div>
   ) : null;
 }

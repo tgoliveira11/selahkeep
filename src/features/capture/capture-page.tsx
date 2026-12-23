@@ -54,6 +54,9 @@ function Review({ owner, account }: { owner: string; account: string }) {
     null,
   );
   const [keys, setKeys] = useState<CaptureKey[] | null>(null);
+  const [enrollment, setEnrollment] = useState("");
+  const [revoked, setRevoked] = useState<CaptureKey | null>(null);
+  const [cleanup, setCleanup] = useState("");
   const [paired, setPaired] = useState(false);
   const [received, setReceived] = useState(false);
   const [message, setMessage] = useState("");
@@ -68,7 +71,14 @@ function Review({ owner, account }: { owner: string; account: string }) {
 
   async function run(
     action:
-      "enroll" | "receive" | "save" | "retry" | "pair" | "list" | "revoke",
+      | "cleanup"
+      | "enroll"
+      | "receive"
+      | "save"
+      | "retry"
+      | "pair"
+      | "list"
+      | "revoke",
     keyId?: string,
   ) {
     if (lock.current) return;
@@ -90,6 +100,20 @@ function Review({ owner, account }: { owner: string; account: string }) {
     let sent = false;
     let refreshingDevices = false;
     try {
+      if (action === "cleanup" && revoked) {
+        setCleanup("Checking this Mac…");
+        await handoff(owner, {
+          action: "forget",
+          keyId: revoked.keyId,
+          ...(revoked.inbox ? { mode: "inbox" as const } : {}),
+        });
+        check();
+        setCleanup(
+          "Local check complete. Only a matching connection is removed.",
+        );
+        setRevoked(null);
+        return;
+      }
       if (action === "receive") {
         const body = await handoff(owner, { action });
         check();
@@ -129,6 +153,7 @@ function Review({ owner, account }: { owner: string; account: string }) {
         setMessage("Note saved. Only you can review your edits here.");
       } else {
         if (action === "enroll") {
+          setEnrollment("Enabling automatic delivery…");
           const { makeRecipient } =
             await import("@/lib/crypto-client/capture-inbox");
           check();
@@ -143,9 +168,12 @@ function Review({ owner, account }: { owner: string; account: string }) {
           check();
           await handoff(owner, { action: "pair", code, spki, ...fields });
           check();
-          setMessage(
-            "Automatic inbox enabled for this account. Reload SelahKeep and start a new Codex session.",
+          setEnrollment(
+            "Automatic inbox enabled on this Mac for " +
+              account +
+              ". New captures import when you unlock. If the vault is already open, choose Check inbox above.",
           );
+          window.dispatchEvent(new Event("selahkeep:inbox-enabled"));
         } else if (action === "pair") {
           const { code } = await captureApi.pair(keyId);
           check();
@@ -156,14 +184,11 @@ function Review({ owner, account }: { owner: string; account: string }) {
         } else if (action === "revoke" && keyId) {
           await captureApi.revoke(keyId);
           check();
-          await handoff(owner, {
-            action: "forget",
-            keyId,
-            ...(keys?.find((k) => k.keyId === keyId)?.inbox
-              ? { mode: "inbox" as const }
-              : {}),
-          }).catch(() => undefined);
-          check();
+          setRevoked(keys?.find((k) => k.keyId === keyId) ?? null);
+          setCleanup(
+            "Access revoked on the server. The local credential remains on its Mac. Removing it here is optional and may require Keychain permission.",
+          );
+          setEnrollment("");
           setPaired(false);
           setMessage("Access revoked.");
         }
@@ -191,6 +216,14 @@ function Review({ owner, account }: { owner: string; account: string }) {
         );
         return;
       }
+      if (action === "enroll")
+        setEnrollment(
+          "Activation unconfirmed. Check the Brave extension and Mac companion before trying again.",
+        );
+      if (action === "cleanup")
+        setCleanup(
+          "Access remains revoked. Local removal could not be confirmed.",
+        );
       if (action === "receive") setReceived(false);
       if (action === "pair") setPaired(false);
       setMessage(
@@ -250,6 +283,9 @@ function Review({ owner, account }: { owner: string; account: string }) {
             <Button disabled={busy} onClick={() => run("enroll")}>
               Enable automatic inbox
             </Button>
+            <p role="status" className="mt-3 text-sm font-medium empty:hidden">
+              {enrollment}
+            </p>
           </details>
           <dl className="space-y-1 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
@@ -375,6 +411,18 @@ function Review({ owner, account }: { owner: string; account: string }) {
               Show connections
             </Button>
           </div>
+          <p role="status" className="text-sm empty:hidden">
+            {cleanup}
+          </p>
+          {revoked && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => run("cleanup")}
+            >
+              Remove revoked credential from this Mac
+            </Button>
+          )}
           {keys?.length === 0 && <p>No active connections.</p>}
           {keys?.map((k) => (
             <div key={k.keyId} className="flex flex-wrap items-center gap-3">

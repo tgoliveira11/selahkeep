@@ -74,7 +74,8 @@ export async function handoff(
         return "";
       break;
     case "forget":
-      return "";
+      if (result.done === "yes") return "";
+      break;
   }
   throw new Error("Handoff unavailable");
 }
