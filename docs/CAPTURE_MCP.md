@@ -65,3 +65,7 @@ The preceding review instructions apply to manual mode. For automatic delivery, 
 The MCP returns stored only after the server acknowledges encrypted storage. It cannot verify later import. The Mac may shut down after this receipt. Without enrollment, submitted indicates a two-minute manual handoff. For not_completed check the connection and pending notes before retrying. Repeating a submission may create a second note. Background access fails closed on Keychain denial.
 
 Open the vault to import up to ten entries per batch. If already open, lock and unlock again. Check inbox continues after a full batch. There is no background polling. Failed entries stay encrypted and can delay subsequent imports. Revocation blocks future deliveries and preserves queued items. For rollback disable Capture, revert the application and companion together, retain the tables and protected keys for recovery.
+
+### Delivery and revocation feedback
+
+Enrollment confirms the destination beside the button and triggers an inbox check in the current unlocked session. For a delivery after unlock, open AI Capture and select Check inbox. Empty, failed and saved results are distinct. There is no timer. Revoking server access leaves the local credential in place. Optional cleanup immediately after revocation may request Keychain permission. A stale revoked automatic credential will block delivery until removed or replaced.

@@ -175,3 +175,7 @@ Account separates AI Capture from note and board integrations. The Capture card 
 ## Automatic Capture and public home
 
 The signed-out Stillness home pairs an illustrated journal with a local sample notebook, feature links and privacy FAQ. The demo uses fictional data. AI Capture offers manual review and an optional Automatic encrypted inbox for one account per Mac. Enroll while unlocked. The server accepts encrypted submissions while locked and the browser imports on unlock. Connected devices distinguishes manual and automatic credentials.
+
+### Delivery and revocation feedback
+
+Enrollment confirms the destination beside the button and triggers an inbox check in the current unlocked session. For a delivery after unlock, open AI Capture and select Check inbox. Empty, failed and saved results are distinct. There is no timer. Revoking server access leaves the local credential in place. Optional cleanup immediately after revocation may request Keychain permission. A stale revoked automatic credential will block delivery until removed or replaced.
