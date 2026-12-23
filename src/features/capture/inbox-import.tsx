@@ -38,6 +38,7 @@ export function InboxImport() {
 function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
   const onCapture = usePathname() === "/capture";
   const [enabled, enable] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
   useLayoutEffect(() => {
     function enrolled() {
@@ -130,7 +131,7 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
         if (live && session && snapshot() === session) setBusy(false);
       }
     }
-    const valid = () => live && session && snapshot() === session;
+    const valid = () => live && !!session && snapshot() === session;
     async function drain() {
       if (running || !valid()) return;
       running = true;
@@ -169,17 +170,31 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
     let release: (() => void) | undefined;
     function listen() {
       if (!valid()) return;
-      // Wait for registration before the initial read. A single fallback
-      // covers older extensions, a missing host and browser-only clients.
-      let started = false;
-      const start = () => {
-        if (!started) {
-          started = true;
-          request();
-        }
+      // One unlock read even without a companion. A fresh successful
+      // subscription must also recover writes missed during the gap.
+      let initial = true;
+      const fallback = () => {
+        if (!initial || !valid()) return;
+        initial = false;
+        request();
       };
-      const timeout = window.setTimeout(start, 1000);
-      const disconnect = watchInbox(() => request(), start);
+      const timeout = window.setTimeout(fallback, 1000);
+      const disconnect = watchInbox(
+        () => request(),
+        () => {
+          if (!valid()) return;
+          initial = false;
+          window.clearTimeout(timeout);
+          setOffline(false);
+          request();
+        },
+        () => {
+          if (!valid()) return;
+          setOffline(true);
+          fallback();
+        },
+        valid,
+      );
       stop = () => {
         window.clearTimeout(timeout);
         disconnect();
@@ -220,6 +235,12 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
   }, [owner, automatic]);
   return status || onCapture ? (
     <div role="status" className="mx-4 my-2 text-sm">
+      {onCapture && offline && (
+        <p>
+          Live delivery disconnected. Check the Brave extension and Mac
+          companion. You can still check the inbox here.
+        </p>
+      )}
       {busy
         ? "Checking encrypted inbox…"
         : status || "Missing a response? Check for encrypted captures."}{" "}

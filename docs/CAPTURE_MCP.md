@@ -75,3 +75,7 @@ Enrollment confirms the destination beside the button and triggers an inbox chec
 Update the stdio server and signal.mjs together. Install the signed capture-events executable, private dist/inbox.signal marker (0600) and com.selahkeep.capture.events.json next to the original host registration. Both registrations must point to their installed executables. Keep the existing signed Keychain host where possible. Restart Codex and refresh the vault tab. For removal unregister both hosts.
 
 A confirmed deposit causes one constant-byte write. The browser waits for local readiness with a single one-second startup fallback. It coalesces notifications during import. No recurring checks run. Other devices and closed or suspended tabs can miss the local event. Unlock or Check inbox recovers those items. Rollback by restoring the previous MCP server and unregistering the event host. The stored ciphertext and manual recovery remain available.
+
+### Interrupted delivery
+
+An unlocked listener retries a dropped local port up to four times with backoff. Returning to the tab can restart disconnected listeners. No recurring inbox requests run. The normal unlock check still works without the extension. Each restored subscription checks once for missed deliveries. AI Capture shows a disconnection notice and keeps Check inbox available. Locking or replacing the owner cancels reconnection.
