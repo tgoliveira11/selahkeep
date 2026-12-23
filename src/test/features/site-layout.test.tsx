@@ -80,10 +80,10 @@ describe("site layout shell", () => {
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("auth package login page still renders inside site shell", () => {
+  it("auth package login page still renders inside site shell", async () => {
     render(
       <SiteShell>
-        {withSecureAuthUi(<LoginPage />)}
+        {withSecureAuthUi(await LoginPage({ searchParams: Promise.resolve({}) }))}
       </SiteShell>
     );
 

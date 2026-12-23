@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - Add a contextual link to independent consulting in the public showcase and README.
+- Avoid a second sign-out request that could send the browser back to autofill after logout.
+
+- Enable email-first sign-in and password manager autofill with SecureAuth 0.16.2.
 
 - Highlight SelahKeep Capture MCP on the signed-out showcase and prepare a standalone macOS stdio package with an MCP Registry manifest.
 

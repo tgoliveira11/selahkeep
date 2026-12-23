@@ -1,5 +1,7 @@
 # SelahKeep — UI/UX Direction
 
+After explicit sign-out, keep the user on a public signed-out page. Sending people to the login form can immediately restart password manager autofill.
+
 > Former working name: LTG Vault. Current product name: SelahKeep.
 
 | Field | Value |

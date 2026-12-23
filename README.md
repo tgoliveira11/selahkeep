@@ -12,7 +12,7 @@ Web-first responsive MVP for private encrypted notes in a personal vault.
 
 - Next.js + TypeScript + React
 - PostgreSQL + Drizzle ORM
-- **Account authentication:** [`@tgoliveira/secure-auth@0.16.0`](https://www.npmjs.com/package/@tgoliveira/secure-auth) (experimental — security review before production)
+- **Account authentication:** [`@tgoliveira/secure-auth@0.16.2`](https://www.npmjs.com/package/@tgoliveira/secure-auth) (experimental — security review before production)
 - Web Crypto API (AES-GCM) + Argon2id recovery KDF
 - WebAuthn passkeys (@simplewebauthn) — account authentication and portable broker vault authorization are separate ceremonies
 
@@ -101,7 +101,7 @@ Production hides `/api-docs` unless `ENABLE_API_DOCS=true` in `.env.local`.
 - Details: [`docs/PORTABLE_PASSKEY_VAULT.md`](docs/PORTABLE_PASSKEY_VAULT.md)
 
 Run `npm run db:migrate` after pulling schema updates. The current baseline is vault-core 1.8.1,
-secure-auth 0.16.0, and migration `0026`. Legacy PRF reads remain only for dual-run cutover.
+secure-auth 0.16.2, and migration `0026`. Legacy PRF reads remain only for dual-run cutover.
 
 ## Two-factor authentication (optional)
 
@@ -285,7 +285,7 @@ See [`docs/VERCEL_ENVIRONMENT_VARIABLES.md`](./docs/VERCEL_ENVIRONMENT_VARIABLES
 
 ### Shared package upgrades
 
-SelahKeep uses Secure Auth 0.16.0 and Vault Core 1.9.1. Preserve historical mail migrations and records. No embedded mail transport is installed.
+SelahKeep uses Secure Auth 0.16.2 and Vault Core 1.9.1. Preserve historical mail migrations and records. No embedded mail transport is installed.
 
 ## Testing
 

@@ -1,5 +1,7 @@
 # Current product surface — SelahKeep
 
+Sign-in starts with email and optional passkey. SecureAuth renders password and MFA separately for password managers such as Enpass.
+
 Living inventory of what the app exposes **today**. Update this file when routes, APIs, jobs, integrations, or shipped/planned status changes.
 
 **Last reviewed:** 2026-07-29 · **Version in repo:** see `package.json`

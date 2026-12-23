@@ -101,7 +101,7 @@ export function AdminNav({ vaultAdminBase }: { vaultAdminBase: string }) {
           <Button
             variant="secondary"
             className="text-xs"
-            onClick={() => signOut({ callbackUrl: resolved.login })}
+            onClick={() => signOut({ callbackUrl: "/" })}
           >
             Sign out
           </Button>
