@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import LocalAuthentication
 
 #if LOCAL_CAPTURE
 let origin = "http://localhost:3001"
@@ -43,6 +44,23 @@ func store(_ value: Fields, owner: String) throws {
     } else if status != errSecSuccess { throw Failure.unavailable }
 }
 
+// Local preview only. Item metadata is never proof of authority to save.
+func requireLocalPairing(_ owner: String) throws {
+    var query = credentialQuery(owner)
+    let context = LAContext()
+    context.interactionNotAllowed = true
+    query[kSecUseAuthenticationContext as String] = context
+    query[kSecReturnAttributes as String] = true
+    query[kSecReturnData as String] = false
+    query[kSecMatchLimit as String] = kSecMatchLimitOne
+    var result: CFTypeRef?
+    guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+          let attributes = result as? [String: Any],
+          attributes[kSecAttrAccount as String] as? String == owner,
+          attributes[kSecAttrService as String] as? String == "com.selahkeep.capture." + origin,
+          attributes[kSecValueData as String] == nil else { throw Failure.unavailable }
+}
+
 func load(_ owner: String) throws -> Fields {
     var result: CFTypeRef?
     var find = credentialQuery(owner)
@@ -84,29 +102,40 @@ func request(_ action: String, _ fields: Fields, bearer: String? = nil) async th
     return try JSONDecoder().decode(Fields.self,from:data)
 }
 
-func handle(_ msg: Fields) async throws -> Fields {
+func receiveOffer() throws -> String {
+    var bytes = [UInt8](repeating: 0, count: 65537)
+    let n = Int(take_offer(&bytes))
+    guard n > 0, n <= 65536, let text = String(bytes: bytes.prefix(n), encoding: .utf8)
+        else { throw Failure.unavailable }
+    return text
+}
+
+func handle(_ msg: Fields, readSecret: (String) throws -> Fields = load,
+            receive: () throws -> String = receiveOffer) async throws -> Fields {
     guard let owner = msg["owner"], UUID(uuidString:owner) != nil else { throw Failure.unavailable }
-    if msg["action"] == "pair", let code = msg["code"], code.count == 43 {
+    switch msg["action"] {
+    case "pair":
+        guard let code = msg["code"], code.count == 43 else { throw Failure.unavailable }
         let key = try await request("redeem",["code":code])
         guard key["ownerId"] == owner, key["rawKey"]?.hasPrefix("sp_") == true,
               key["keyId"] != nil else { throw Failure.unavailable }
         try store(key, owner: owner)
         return ["paired":"yes"]
-    }
-    let key = try load(owner)
-    guard key["ownerId"] == owner, let raw = key["rawKey"] else { throw Failure.unavailable }
-    switch msg["action"] {
     case "receive":
-        var bytes = [UInt8](repeating:0,count:65537)
-        let n = Int(take_offer(&bytes))
-        guard n > 0, n <= 65536, let text = String(bytes:bytes.prefix(n),encoding:.utf8) else { throw Failure.unavailable }
-        return ["responseText":text]
+        try requireLocalPairing(owner)
+        return ["responseText": try receive()]
     case "forget":
-        if msg["keyId"] == key["keyId"] { try forget(owner) }
+        guard let id = msg["keyId"], UUID(uuidString: id) != nil else { throw Failure.unavailable }
+        let key = try readSecret(owner)
+        if id == key["keyId"] { try forget(owner) }
         return ["done":"yes"]
     case "authorize":
         guard let id = msg["id"], UUID(uuidString:id) != nil, let digest = msg["digest"],
-              digest.count == 64, digest.allSatisfy({ $0.isHexDigit }) else { throw Failure.unavailable }
+              digest.utf8.count == 64, digest.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
+              else { throw Failure.unavailable }
+        let key = try readSecret(owner)
+        guard key["ownerId"] == owner, let raw = key["rawKey"], raw.hasPrefix("sp_")
+            else { throw Failure.unavailable }
         let result = try await request("authorize",["id":id,"digest":digest],bearer:raw)
         guard let ticket = result["ticket"] else { throw Failure.unavailable }
         return ["ticket":ticket]
@@ -125,12 +154,35 @@ func readExactly(_ n:Int) throws -> Data {
 
 #if KEYCHAIN_TEST && LOCAL_CAPTURE
 @main struct TestCredential {
-    static func main() throws {
-        let owner = "test-" + CommandLine.arguments[2]
+    static func main() async throws {
+        let owner = CommandLine.arguments[2]
         let first = ["ownerId":owner, "rawKey":"synthetic-a"]
         let second = ["ownerId":owner, "rawKey":"synthetic-b"]
         switch CommandLine.arguments[1] {
         case "create": try store(first, owner: owner)
+        case "preview":
+            let denySecret: (String) throws -> Fields = { _ in fatalError("Unexpected secret read") }
+            let denyOffer: () throws -> String = { fatalError("Unexpected offer consumption") }
+            let result = try await handle(["owner": owner, "action": "receive"],
+                                          readSecret: denySecret, receive: { "sample" })
+            guard result == ["responseText": "sample"] else { throw Failure.unavailable }
+            for message in [
+                ["owner": UUID().uuidString, "action": "receive"],
+                ["owner": owner, "action": "unknown"],
+                ["owner": owner, "action": "pair"],
+                ["owner": owner, "action": "forget"],
+                ["owner": owner, "action": "authorize", "id": owner, "digest": "bad"]
+            ] {
+                guard (try? await handle(message, readSecret: denySecret, receive: denyOffer)) == nil
+                    else { throw Failure.unavailable }
+            }
+            var requested = false
+            let denied = try? await handle(["owner": owner, "action": "authorize", "id": owner,
+                "digest": String(repeating: "a", count: 64)], readSecret: { account in
+                    requested = account == owner
+                    throw Failure.unavailable
+                }, receive: denyOffer)
+            guard requested, denied == nil else { throw Failure.unavailable }
         case "rotate":
             guard try load(owner) == first, (try? load(owner + "-other")) == nil
                 else { throw Failure.unavailable }
@@ -138,7 +190,7 @@ func readExactly(_ n:Int) throws -> Data {
         case "delete":
             guard try load(owner) == second else { throw Failure.unavailable }
             try forget(owner)
-            guard (try? load(owner)) == nil else { throw Failure.unavailable }
+            guard (try? load(owner)) == nil, (try? requireLocalPairing(owner)) == nil else { throw Failure.unavailable }
         case "cleanup": try forget(owner)
         default: throw Failure.unavailable
         }
