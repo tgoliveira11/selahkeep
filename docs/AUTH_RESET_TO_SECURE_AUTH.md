@@ -1,8 +1,8 @@
 # Auth reset to `@tgoliveira/secure-auth`
 
-The login route passes the exact server query step=password to SecureAuth 0.16.2 with twoStep and autoSubmitSavedLogin. SessionProvider receives the bootstrap session, including null for visitors and pending OAuth MFA without vault ownership. SecureAuth owns CAPTCHA, autofill timing, confirmation, passkeys and backup codes. No SelahKeep code stores login drafts.
+The login route passes the exact server query step=password to SecureAuth 0.16.3 with twoStep and autoSubmitSavedLogin. SessionProvider receives the bootstrap session, including null for visitors and pending OAuth MFA without vault ownership. SecureAuth owns CAPTCHA, autofill timing, confirmation, passkeys and backup codes. No SelahKeep code stores login drafts.
 
-Branch: `main` (Phase 0 complete) · **Current pinned version:** `0.16.2` (see `package.json`)
+Branch: `main` (Phase 0 complete) · **Current pinned version:** `0.16.3` (see `package.json`)
 
 > **Portable-vault amendment (2026-07-29):** The auth ownership reset remains current. The PRF
 > vault routes and post-login hook described in historical tables below are superseded by
@@ -120,6 +120,8 @@ npm run dev   # confirm http://localhost:3001/ loads
 - With email filled, hover over the passkey button for eight seconds. Confirm the password screen stays hidden. Choose and confirm the passkey. Check for a fresh MFA document, no password POST, one verification and arrival at the configured destination without a manual reload.
 - Repeat with a saved password and simulated OAuth return. Check the username belongs to the current challenge, including when an unrelated credentials draft exists. Check that a six-digit OTP beginning with zero is preserved. Account sign-in must leave the vault locked.
 - Check manual recovery after a rejected code, backup code entry, CAPTCHA and required confirmations. Never capture credentials, cookies, codes or private content in test artifacts.
+
+- On SecureAuth 0.16.3, wait for password autofill after Continue. Without focusing the password field, hover over the passkey button for eight seconds, then confirm the passkey. Require one successful verification, no password POST, one MFA and a signed-out landing page after logout. Repeat after selecting the same saved item. Check unattended password submission after the additional six-second delay.
 
 ### SecureAuth 0.16.2 acceptance — 2026-12-23
 
