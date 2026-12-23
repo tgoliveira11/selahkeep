@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a contextual link to independent consulting in the public showcase and README.
+
 - Highlight SelahKeep Capture MCP on the signed-out showcase and prepare a standalone macOS stdio package with an MCP Registry manifest.
 
 - Restore interrupted AI Capture event ports, recover missed deliveries on reconnection and show connection failures on the Capture page.
