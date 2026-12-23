@@ -372,3 +372,7 @@ AI Capture preview requests only Keychain attributes for the active account and 
 ## Automatic Capture and public home
 
 The unlocked browser creates a separate RSA-OAEP 3072 recipient. AES-GCM under the current vault key protects PKCS8 with fresh IV and authenticated data JSON [“selahkeep:inbox:v1”, owner, recipient]. The Mac pins the public key at enrollment. Each compact JWE uses RSA-OAEP-256 and A256GCM with recipient and note IDs in the protected header. Only a current unlocked lease may import. Account login, passkey and recovery envelopes are unchanged.
+
+## Live Capture delivery on Mac
+
+The local signal exposes delivery timing to local software with the same account. It conveys no authority. The event host verifies Brave and allowlisted extensions and has no credential path. Only the fixed top-level site can subscribe. A forged signal can trigger a session-scoped check but cannot grant access or create a note. Lock or owner change invalidates pending work.

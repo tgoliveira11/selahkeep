@@ -1,5 +1,6 @@
 "use client";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { watchInbox } from "./bridge";
 import { usePathname } from "next/navigation";
 import { useApplicationState } from "@/components/application-state-provider";
 import { captureApi } from "@/lib/api-client/capture";
@@ -47,14 +48,28 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
       window.removeEventListener("selahkeep:inbox-enabled", enrolled);
   }, []);
   const automatic = eligible || enabled;
-  const [again, retry] = useState(0);
+  const manual = useRef<() => void>(() => {});
   const [status, report] = useState("");
   useLayoutEffect(() => {
-    if (!automatic && !again) return;
     const controller = new AsyncOwnershipController();
     const session = snapshot();
     let live = true;
-    async function pull() {
+    let running = false;
+    let queued = false;
+    let explicit = false;
+    const channel =
+      automatic && typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("selahkeep:inbox:" + owner)
+        : null;
+    function refresh() {
+      if (live && session && snapshot() === session)
+        window.dispatchEvent(new Event("selahkeep:inbox-imported"));
+    }
+    if (channel)
+      channel.onmessage = (event) => {
+        if (event.data === "refresh") refresh();
+      };
+    async function pull(again: boolean) {
       setBusy(true);
       let count = 0;
       try {
@@ -102,7 +117,8 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
           check();
           if (result.saved !== true) throw Error();
           count++;
-          window.dispatchEvent(new Event("selahkeep:inbox-imported"));
+          refresh();
+          channel?.postMessage("refresh");
         }
         if (live) report("Imported ten captures. Check for more.");
       } catch {
@@ -114,26 +130,106 @@ function Drain({ owner, eligible }: { owner: string; eligible: boolean }) {
         if (live && session && snapshot() === session) setBusy(false);
       }
     }
+    const valid = () => live && session && snapshot() === session;
+    async function drain() {
+      if (running || !valid()) return;
+      running = true;
+      try {
+        while (queued && valid()) {
+          const userRequested = explicit;
+          queued = explicit = false;
+          await pull(userRequested);
+        }
+      } finally {
+        running = false;
+      }
+    }
+    function request(userRequested = false) {
+      if (!valid()) return;
+      queued = true;
+      explicit ||= userRequested;
+      if (running) return;
+      const run = async () => {
+        if (queued && valid()) await drain();
+      };
+      if (navigator.locks) {
+        void navigator.locks
+          .request("selahkeep:capture-import:" + owner, run)
+          .catch(() => {
+            if (valid())
+              report(
+                "AI Capture sync interrupted. Choose Check inbox to retry.",
+              );
+          });
+      } else void run();
+    }
+    manual.current = () => request(true);
+    let stop: (() => void) | undefined;
+    const cancel = new AbortController();
+    let release: (() => void) | undefined;
+    function listen() {
+      if (!valid()) return;
+      // Wait for registration before the initial read. A single fallback
+      // covers older extensions, a missing host and browser-only clients.
+      let started = false;
+      const start = () => {
+        if (!started) {
+          started = true;
+          request();
+        }
+      };
+      const timeout = window.setTimeout(start, 1000);
+      const disconnect = watchInbox(() => request(), start);
+      stop = () => {
+        window.clearTimeout(timeout);
+        disconnect();
+      };
+    }
     queueMicrotask(() => {
-      if (live) void pull();
+      if (!automatic || !valid()) return;
+      if (!navigator.locks) {
+        listen();
+        return;
+      }
+      // One listening tab per unlocked account. A successor checks on takeover.
+      void navigator.locks
+        .request(
+          "selahkeep:capture-listen:" + owner,
+          { signal: cancel.signal },
+          async () => {
+            if (!valid()) return;
+            listen();
+            await new Promise<void>((resolve) => {
+              release = resolve;
+            });
+          },
+        )
+        .catch(() => {
+          if (valid()) listen();
+        });
     });
     return () => {
       live = false;
       controller.invalidate();
+      stop?.();
+      cancel.abort();
+      release?.();
+      channel?.close();
+      manual.current = () => {};
     };
-  }, [owner, again, automatic]);
+  }, [owner, automatic]);
   return status || onCapture ? (
     <div role="status" className="mx-4 my-2 text-sm">
       {busy
         ? "Checking encrypted inbox…"
-        : status || "Expecting a response sent while the vault was open?"}{" "}
+        : status || "Missing a response? Check for encrypted captures."}{" "}
       <button
         type="button"
         disabled={busy}
         className="text-[var(--primary)] underline"
         onClick={() => {
           report("");
-          retry((n) => n + 1);
+          manual.current();
         }}
       >
         Check inbox

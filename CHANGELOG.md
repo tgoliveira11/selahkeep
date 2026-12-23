@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Capture 0.2.0 delivers local inbox notices to unlocked vaults. Check inbox and unlock still recover missed submissions without periodic reads.
+
 - Confirm automatic enrollment beside the control, support immediate inbox checks in open vaults and keep revocation independent of local Keychain cleanup.
 
 - Add optional encrypted server delivery from AI Capture on Mac, including while locked. Import automatically at unlock. Requires migration 0027 and a companion update.

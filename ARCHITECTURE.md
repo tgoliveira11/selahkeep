@@ -259,3 +259,7 @@ The server bootstrap derives the sharing flag from `integrationsEnabled()`. The 
 ## Automatic Capture and public home
 
 POST /api/integrations/capture/{action} supports authenticated enroll (envelope digest), native redeem (single-use code and wrapped recipient), deposit (SecureAuth device bearer and sealed JWE), pending (session, one owned envelope) and import (session, encrypted bundle). Only the Mac and unlocked browser process private text. The service and inbox repository enforce destination ownership. The database transaction consumes the envelope and writes note, version and encrypted index together. Bootstrap includes inbox eligibility in the account query. No idle polling or assistant retrieval endpoint.
+
+## Live Capture delivery on Mac
+
+After a stored receipt, the MCP writes a fixed byte to a private installation marker. An event-only companion observes macOS filesystem writes and notifies a dedicated extension port. An unlocked browser checks the authenticated inbox. A Web Lock elects one subscription per owner. A separate lock serializes imports and other tabs refresh their note index through an owner-scoped BroadcastChannel.

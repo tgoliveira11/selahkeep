@@ -61,3 +61,54 @@ it("starts sync on activation and ignores a late result after lock", async () =>
   await act(async () => fail());
   expect(screen.queryByRole("status")).toBeNull();
 });
+
+it("coalesces live deliveries during a read and disconnects on lock", async () => {
+  let signal!: (value: string) => void;
+  const disconnect = vi.fn();
+  const connect = vi.fn(() => ({
+    disconnect,
+    onMessage: {
+      addListener(fn: typeof signal) {
+        signal = fn;
+      },
+    },
+    onDisconnect: { addListener: vi.fn() },
+  }));
+  vi.stubGlobal("chrome", { runtime: { connect } });
+  try {
+    let finish!: () => void;
+    const pending = vi
+      .spyOn(captureApi, "pending")
+      .mockResolvedValue({ item: null })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = () => resolve({ item: null });
+          }),
+      );
+    render(<InboxImport />);
+    expect(connect).not.toHaveBeenCalled();
+    await act(async () => {
+      window.dispatchEvent(new Event("selahkeep:inbox-enabled"));
+    });
+    expect(connect).toHaveBeenCalledTimes(1);
+    act(() => {
+      signal("ready");
+      signal("inbox");
+      signal("inbox");
+    });
+    expect(pending).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(pending).toHaveBeenCalledTimes(2);
+    await act(async () => signal("bad"));
+    expect(pending).toHaveBeenCalledTimes(2);
+    await act(async () => signal("inbox"));
+    expect(pending).toHaveBeenCalledTimes(3);
+    act(() => lockVaultSession());
+    expect(disconnect).toHaveBeenCalledOnce();
+    await act(async () => signal("inbox"));
+    expect(pending).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -64,8 +64,14 @@ The preceding review instructions apply to manual mode. For automatic delivery, 
 
 The MCP returns stored only after the server acknowledges encrypted storage. It cannot verify later import. The Mac may shut down after this receipt. Without enrollment, submitted indicates a two-minute manual handoff. For not_completed check the connection and pending notes before retrying. Repeating a submission may create a second note. Background access fails closed on Keychain denial.
 
-Open the vault to import up to ten entries per batch. If already open, lock and unlock again. Check inbox continues after a full batch. There is no background polling. Failed entries stay encrypted and can delay subsequent imports. Revocation blocks future deliveries and preserves queued items. For rollback disable Capture, revert the application and companion together, retain the tables and protected keys for recovery.
+Open the vault to import up to ten entries per batch. An open vault with Capture 0.2.0 imports on local delivery. Check inbox continues after a full batch. There is no background polling. Failed entries stay encrypted and can delay subsequent imports. Revocation blocks future deliveries and preserves queued items. For rollback disable Capture, revert the application and companion together, retain the tables and protected keys for recovery.
 
 ### Delivery and revocation feedback
 
-Enrollment confirms the destination beside the button and triggers an inbox check in the current unlocked session. For a delivery after unlock, open AI Capture and select Check inbox. Empty, failed and saved results are distinct. There is no timer. Revoking server access leaves the local credential in place. Optional cleanup immediately after revocation may request Keychain permission. A stale revoked automatic credential will block delivery until removed or replaced.
+Enrollment confirms the destination beside the button and triggers an inbox check in the current unlocked session. Capture 0.2.0 automatically requests import on local delivery while unlocked. For missed notices, open AI Capture and select Check inbox. Empty, failed and saved results are distinct. No periodic requests run. Revoking server access leaves the local credential in place. Optional cleanup immediately after revocation may request Keychain permission. A stale revoked automatic credential will block delivery until removed or replaced.
+
+## Live Capture delivery on Mac
+
+Update the stdio server and signal.mjs together. Install the signed capture-events executable, private dist/inbox.signal marker (0600) and com.selahkeep.capture.events.json next to the original host registration. Both registrations must point to their installed executables. Keep the existing signed Keychain host where possible. Restart Codex and refresh the vault tab. For removal unregister both hosts.
+
+A confirmed deposit causes one constant-byte write. The browser waits for local readiness with a single one-second startup fallback. It coalesces notifications during import. No recurring checks run. Other devices and closed or suspended tabs can miss the local event. Unlock or Check inbox recovers those items. Rollback by restoring the previous MCP server and unregistering the event host. The stored ciphertext and manual recovery remain available.

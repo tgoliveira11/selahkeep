@@ -75,3 +75,7 @@ For disabled sharing, the proxy redirects GET and HEAD after the pending 2FA gat
 ## Automatic Capture and public home
 
 POST /api/integrations/capture/{action} supports authenticated enroll (envelope digest), native redeem (single-use code and wrapped recipient), deposit (SecureAuth device bearer and sealed JWE), pending (session, one owned envelope) and import (session, encrypted bundle). Only the Mac and unlocked browser process private text. The service and inbox repository enforce destination ownership. The database transaction consumes the envelope and writes note, version and encrypted index together. Bootstrap includes inbox eligibility in the account query. No idle polling or assistant retrieval endpoint.
+
+## Live Capture delivery on Mac
+
+The signal.mjs writer and native/events.swift observer are separate from credential management. Extension worker inbox-v1 ports carry only ready and inbox events. The React import controller treats these as hints and uses the existing lease-bound API and crypto client.

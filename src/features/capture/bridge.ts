@@ -79,3 +79,63 @@ export async function handoff(
   }
   throw new Error("Handoff unavailable");
 }
+
+type InboxPort = {
+  disconnect(): void;
+  onMessage: { addListener(callback: (event: unknown) => void): void };
+  onDisconnect: { addListener(callback: () => void): void };
+};
+
+// Only subscribe while the active vault has an enrolled inbox. No account
+// information, credentials or payload ever pass through this receive-only port.
+export function watchInbox(onSignal: () => void, onReady: () => void) {
+  type Runtime = {
+    connect(id: string, options: { name: string }): InboxPort;
+    lastError?: unknown;
+  };
+  const runtime = (window as Window & { chrome?: { runtime?: Runtime } }).chrome
+    ?.runtime;
+  let current: InboxPort | undefined;
+  let stopped = false;
+  function attach(index = 0) {
+    if (stopped || current) return;
+    if (window !== window.top || !runtime?.connect) {
+      onReady();
+      return;
+    }
+    const id = [storeExtension, unpackedExtension][index];
+    if (!id) {
+      onReady();
+      return;
+    }
+    try {
+      const port = runtime.connect(id, { name: "inbox-v1" });
+      current = port;
+      let ready = false;
+      port.onMessage.addListener((event) => {
+        if (stopped || current !== port) return;
+        if (event === "ready" && !ready) {
+          ready = true;
+          onReady();
+        } else if (event === "inbox" && ready) onSignal();
+      });
+      port.onDisconnect.addListener(() => {
+        void runtime.lastError;
+        if (stopped || current !== port) return;
+        current = undefined;
+        if (!ready) attach(index + 1);
+      });
+    } catch {
+      current = undefined;
+      attach(index + 1);
+    }
+  }
+  const resume = () => attach();
+  attach();
+  window.addEventListener("focus", resume);
+  return () => {
+    stopped = true;
+    window.removeEventListener("focus", resume);
+    current?.disconnect();
+  };
+}
