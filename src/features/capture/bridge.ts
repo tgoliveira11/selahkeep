@@ -88,54 +88,97 @@ type InboxPort = {
 
 // Only subscribe while the active vault has an enrolled inbox. No account
 // information, credentials or payload ever pass through this receive-only port.
-export function watchInbox(onSignal: () => void, onReady: () => void) {
+export function watchInbox(
+  onSignal: () => void,
+  onReady: () => void,
+  onOffline: () => void,
+  isCurrent: () => boolean,
+) {
   type Runtime = {
     connect(id: string, options: { name: string }): InboxPort;
     lastError?: unknown;
   };
-  const runtime = (window as Window & { chrome?: { runtime?: Runtime } }).chrome
-    ?.runtime;
+  const delays = [250, 1000, 3000, 10000];
   let current: InboxPort | undefined;
   let stopped = false;
-  function attach(index = 0) {
-    if (stopped || current) return;
-    if (window !== window.top || !runtime?.connect) {
-      onReady();
-      return;
-    }
-    const id = [storeExtension, unpackedExtension][index];
-    if (!id) {
-      onReady();
-      return;
-    }
-    try {
-      const port = runtime.connect(id, { name: "inbox-v1" });
-      current = port;
-      let ready = false;
-      port.onMessage.addListener((event) => {
-        if (stopped || current !== port) return;
-        if (event === "ready" && !ready) {
-          ready = true;
-          onReady();
-        } else if (event === "inbox" && ready) onSignal();
-      });
-      port.onDisconnect.addListener(() => {
-        void runtime.lastError;
-        if (stopped || current !== port) return;
-        current = undefined;
-        if (!ready) attach(index + 1);
-      });
-    } catch {
-      current = undefined;
-      attach(index + 1);
-    }
+  let failures = 0;
+  let timer: number | undefined;
+  function cancelTimer() {
+    window.clearTimeout(timer);
+    timer = undefined;
   }
-  const resume = () => attach();
+  // Retry only local port registration. Failed attempts never request an import.
+  function retry() {
+    if (stopped || !isCurrent()) return;
+    cancelTimer();
+    onOffline();
+    const delay = delays[failures++];
+    if (delay !== undefined) timer = window.setTimeout(() => attach(), delay);
+  }
+  function attach(index = 0) {
+    if (stopped || current || !isCurrent()) return;
+    cancelTimer();
+    const runtime = (window as Window & { chrome?: { runtime?: Runtime } })
+      .chrome?.runtime;
+    const id = [storeExtension, unpackedExtension][index];
+    if (!id || window !== window.top || !runtime?.connect) {
+      retry();
+      return;
+    }
+    let port: InboxPort;
+    try {
+      port = runtime.connect(id, { name: "inbox-v1" });
+    } catch {
+      attach(index + 1);
+      return;
+    }
+    current = port;
+    let readyAt: number | undefined;
+    function dropped() {
+      if (stopped || current !== port) return;
+      current = undefined;
+      cancelTimer();
+      if (readyAt === undefined) {
+        attach(index + 1);
+        return;
+      }
+      // Bound rapid crash/reconnect cycles even if each host briefly says ready.
+      if (performance.now() - readyAt > 30000) failures = 0;
+      retry();
+    }
+    timer = window.setTimeout(() => {
+      if (current !== port || stopped) return;
+      dropped();
+      port.disconnect();
+    }, 2500);
+    port.onMessage.addListener((event) => {
+      if (stopped || current !== port) return;
+      if (event === "ready" && readyAt === undefined) {
+        cancelTimer();
+        readyAt = performance.now();
+        onReady();
+      } else if (event === "inbox" && readyAt !== undefined) onSignal();
+    });
+    port.onDisconnect.addListener(() => {
+      void runtime.lastError;
+      dropped();
+    });
+  }
+  function resume() {
+    if (current || stopped || document.visibilityState === "hidden") return;
+    failures = 0;
+    attach();
+  }
   attach();
   window.addEventListener("focus", resume);
+  window.addEventListener("pageshow", resume);
+  document.addEventListener("visibilitychange", resume);
   return () => {
     stopped = true;
+    cancelTimer();
     window.removeEventListener("focus", resume);
+    window.removeEventListener("pageshow", resume);
+    document.removeEventListener("visibilitychange", resume);
     current?.disconnect();
   };
 }

@@ -112,3 +112,64 @@ it("coalesces live deliveries during a read and disconnects on lock", async () =
     vi.unstubAllGlobals();
   }
 });
+
+it("recovers missed deliveries after a local disconnect without polling the inbox", async () => {
+  vi.useFakeTimers();
+  const ports: { message?: (s: string) => void; lost?: () => void }[] = [];
+  const connect = vi.fn(() => {
+    const handlers: (typeof ports)[number] = {};
+    ports.push(handlers);
+    return {
+      disconnect: vi.fn(),
+      onMessage: {
+        addListener(fn: typeof handlers.message) {
+          handlers.message = fn;
+        },
+      },
+      onDisconnect: {
+        addListener(fn: typeof handlers.lost) {
+          handlers.lost = fn;
+        },
+      },
+    };
+  });
+  vi.stubGlobal("chrome", { runtime: { connect } });
+  try {
+    const pending = vi
+      .spyOn(captureApi, "pending")
+      .mockResolvedValue({ item: null });
+    render(<InboxImport />);
+    await act(async () => {
+      window.dispatchEvent(new Event("selahkeep:inbox-enabled"));
+    });
+    await act(async () => ports[0].message!("ready"));
+    expect(pending).toHaveBeenCalledTimes(1);
+    act(() => ports[0].lost!());
+    expect(screen.getByText(/Live delivery disconnected/)).toBeVisible();
+    act(() => {
+      vi.advanceTimersByTime(250);
+      ports[1].lost!();
+      ports[2].lost!();
+      vi.advanceTimersByTime(1000);
+    });
+    expect(pending).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      ports[3].message!("ready");
+      ports[3].message!("ready");
+      ports[0].message!("inbox");
+    });
+    expect(pending).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/Live delivery disconnected/)).toBeNull();
+    act(() => vi.advanceTimersByTime(120000));
+    expect(pending).toHaveBeenCalledTimes(2);
+    act(() => {
+      ports[3].lost!();
+      lockVaultSession();
+      vi.advanceTimersByTime(60000);
+    });
+    expect(connect).toHaveBeenCalledTimes(4);
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

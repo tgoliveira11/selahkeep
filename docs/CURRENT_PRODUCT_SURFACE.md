@@ -179,3 +179,7 @@ The signed-out Stillness home pairs an illustrated journal with a local sample n
 ### Delivery and revocation feedback
 
 Enrollment confirms the destination beside the button and triggers an inbox check in the current unlocked session. Capture 0.2.0 automatically requests import on local delivery while unlocked. For missed notices, open AI Capture and select Check inbox. Empty, failed and saved results are distinct. No periodic requests run. Revoking server access leaves the local credential in place. Optional cleanup immediately after revocation may request Keychain permission. A stale revoked automatic credential will block delivery until removed or replaced.
+
+### Interrupted delivery
+
+An unlocked listener retries a dropped local port up to four times with backoff. Returning to the tab can restart disconnected listeners. No recurring inbox requests run. The normal unlock check still works without the extension. Each restored subscription checks once for missed deliveries. AI Capture shows a disconnection notice and keeps Check inbox available. Locking or replacing the owner cancels reconnection.
