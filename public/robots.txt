@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /_next/static/
+Allow: /sitemap.xml
+Allow: /icon.svg
+Disallow: /
+
+Sitemap: https://www.selahkeep.com/sitemap.xml

@@ -1,5 +1,7 @@
 # SelahKeep — Private Encrypted Notes MVP
 
+Production homepage measurement requires GA4_MEASUREMENT_ID in Vercel production. Omit it to disable. Disable enhanced measurement in the dedicated stream.
+
 > **Product:** **SelahKeep** — a private encrypted space for prayers, reflections, and notes. Former working name: LTG Vault. Primary UI accent: **purple** (`docs/UI_UX_DIRECTION.md`). Vault setup: `/vault/setup` (vault password + BIP39 recovery phrase). See [`docs/TDR_LTG_Vault_MVP.md`](./docs/TDR_LTG_Vault_MVP.md), [`docs/LTG_VAULT_IMPLEMENTATION_PLAN.md`](./docs/LTG_VAULT_IMPLEMENTATION_PLAN.md), and [`CHANGELOG.md`](./CHANGELOG.md).
 
 Web-first responsive MVP for private encrypted notes in a personal vault.

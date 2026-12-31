@@ -1,3 +1,5 @@
+import { measurementFrame } from "@/lib/marketing/measurement-frame";
+import { measurementPath } from "@/lib/marketing/measurement";
 import { integrationsEnabled } from "@/lib/integrations/integrations-enabled";
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
@@ -112,9 +114,11 @@ async function tokenIsPlatformAdmin(
 }
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/robots.txt" && ["GET", "HEAD"].includes(request.method)) {
+  if (["/robots.txt", "/sitemap.xml"].includes(request.nextUrl.pathname) && ["GET", "HEAD"].includes(request.method)) {
     return nextWithContentSecurityPolicy(request);
   }
+
+  if (request.nextUrl.pathname === measurementPath) return measurementFrame(request);
 
   const formRewrite = rewritePackageLoginFormPost(request);
   if (formRewrite) {
@@ -206,7 +210,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return nextWithContentSecurityPolicy(request);
+  const response = nextWithContentSecurityPolicy(request);
+  if (pathname !== "/" || token) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
 }
 
 export const config = {

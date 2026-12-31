@@ -1,9 +1,13 @@
+import { LandingMeasurement } from "@/components/marketing/landing-measurement";
+import { measurementId } from "@/lib/marketing/measurement";
 import { homeCopy as copy } from "@/lib/marketing/home-copy";
 import { PageLayout } from "@/components/layout/page-layout";
 import { PublicCtaButtons } from "@/components/marketing/public-cta-buttons";
 import { VaultIllustration } from "@/components/marketing/vault-illustration";
 import { SampleNotebook } from "@/components/marketing/sample-notebook";
 import "./showcase.css";
+
+export const metadata = { alternates: { canonical: "https://www.selahkeep.com/" } };
 
 export default function HomePage() {
   const capture =
@@ -157,6 +161,7 @@ export default function HomePage() {
         <p>{copy.finalCta.subtitle}</p>
         <PublicCtaButtons />
       </section>
+      {measurementId() && <LandingMeasurement />}
     </PageLayout>
   );
 }

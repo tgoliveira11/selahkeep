@@ -1,5 +1,7 @@
 # Public requests and Neon wake-ups
 
+The static sitemap shares the robots proxy shortcut. The production check covers GET and HEAD for both files. Optional measurement uses no database, persistent visitor identifier or third-party script in the application document. Browser storage holds only a yes/no choice. Each accepted view uses a new random ID, so unique visitor and session counts are not meaningful.
+
 ## Reproduction
 
 Start from dce3b30 and the candidate in separate clean workspaces. Use Node 24, npm ci, the synthetic CI environment from .github/workflows/ci.yml, no local env files, and a dummy DATABASE_URL on loopback port 45983. Build each with npm run build and run the candidate's scripts/check-public-db.mjs from each build directory. Use --baseline only for the original build. For phase attribution in the baseline copy, add console.log markers immediately around the two awaits in src/lib/app-bootstrap.ts. Use only phase-session, phase-session-end, phase-config and phase-config-end as literal labels. The harness consumes these markers in memory.
@@ -46,3 +48,7 @@ Recovery submission remains package-owned with the original rate limits and anti
 - Verify cookie rejection, account replacement, recovery, nonce uniqueness and vault lock/unlock after a rollback. Stop rollout immediately for failures of authentication, isolation, CSP or vault access.
 
 After an authorized deployment, compare 24 hours against equivalent weekday/time windows using Neon operations and Vercel Request Logs only. No SQL probes. Separate controlled visits from real traffic. Aggregate normalized routes, starts, CU-hours, suspended time, errors and p95. Mark simultaneous or ambiguous starts separately. Compare idle starts per equal traffic volume, targeting 85% fewer. Investigate p95 increases over 10%. A later request can wake the same compute, so route counts do not predict proportional savings.
+
+## Consent smoke test
+
+Start a synthetic production build on loopback port 3271 with VERCEL_ENV=production and GA4_MEASUREMENT_ID=G-1234567890. With the temporary browser dependencies above, run `node scripts/check-landing-measurement.mjs`. It maps the canonical host to loopback and supplies iframe fetch metadata because Playwright reissues the request. It replaces the Google tag with a counter and aborts every other external request. The check covers opt-in, refusal, withdrawal, navigation and the queued event. It cannot verify ingestion by Google.
