@@ -61,7 +61,7 @@ async function check() {
   const nonces = new Set();
   report(count());
   assert.equal(attempts + queries, 0);
-  for (const [path, status] of [["/", 200], ...baseline ? [] : [["/capture-privacy", 200]], ["/robots.txt", baseline ? 404 : 200],
+  for (const [path, status] of [["/", 200], ...baseline ? [] : [["/capture-privacy", 200], ["/sitemap.xml", 200]], ["/robots.txt", baseline ? 404 : 200],
     ["/.git/HEAD", 404], ["/worklets/audio-capture-worklet.js", 200], ["/forgot-password", 200]]) {
     route = status === 404 && path !== "/robots.txt" ? "404" : path;
     for (const method of ["GET", "HEAD"]) {
@@ -81,10 +81,19 @@ async function check() {
         const nonce = res.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1];
         assert.ok(nonce && !nonces.has(nonce));
         nonces.add(nonce);
+        if (!baseline && path === "/" && method === "GET") {
+          const head = body.split("</head>")[0];
+          assert.ok(head.includes('<link rel="canonical" href="https://www.selahkeep.com/"'));
+          assert.ok(head.includes('<meta name="google-site-verification" content="CGrtJLkTJuO0CY6OC_WCBiYKV1rCmz2hu1KSnECkFQo"'));
+        }
         if (method === "HEAD") assert.equal(body, "");
         else if (!baseline && path === "/robots.txt") {
           assert.match(res.headers.get("content-type"), /^text\/plain/);
           assert.match(body, /^User-agent: \*/);
+        }
+        else if (!baseline && path === "/sitemap.xml") {
+          assert.match(res.headers.get("content-type"), /xml/);
+          assert.deepEqual([...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), ["https://www.selahkeep.com/"]);
         }
         else if (!baseline && res.headers.get("content-type")?.includes("text/html"))
           assert.ok(body.includes('nonce="' + nonce + '"'));

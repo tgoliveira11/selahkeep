@@ -1,5 +1,7 @@
 # Current product surface — SelahKeep
 
+Only the canonical public homepage appears in /sitemap.xml. Its optional analytics control is limited to signed-out visitors on the clean production URL. No account, Capture, vault, API or MCP usage is measured.
+
 Sign-in starts with email and optional passkey. SecureAuth renders password and MFA separately for password managers such as Enpass.
 
 Living inventory of what the app exposes **today**. Update this file when routes, APIs, jobs, integrations, or shipped/planned status changes.

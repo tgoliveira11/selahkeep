@@ -1,5 +1,7 @@
 # API Reference (OpenAPI / Swagger)
 
+GET /public-view is an isolated iframe document, unavailable to direct navigation. The proxy rejects cross-site loads, session credentials, referring URLs and privacy opt-outs with 404.
+
 The Private Letters Vault MVP exposes a REST API under `/api/*`. You can browse it in a **Swagger UI** locally or import the OpenAPI spec into other tools.
 
 ## Swagger UI (local)

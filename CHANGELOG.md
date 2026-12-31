@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Publish the canonical homepage and sitemap. Add an optional, consent-based homepage count in an isolated sandbox.
+
 - Upgrade SecureAuth to 0.16.3 so users can choose a passkey after password autofill before automatic submission.
 
 - Add a contextual link to independent consulting in the public showcase and README.
