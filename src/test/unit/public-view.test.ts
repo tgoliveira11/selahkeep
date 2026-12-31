@@ -54,8 +54,9 @@ describe("public homepage count", () => {
     expect(html).toContain(
       'page_location:"https://www.selahkeep.com/",page_referrer:""',
     );
-    expect(html).toContain("send_page_view:true");
-    expect(html).not.toContain('gtag("event"');
+    expect(html).toContain("send_page_view:false");
+    expect(html).toContain('gtag("set","send_page_view",false)');
+    expect(html.split('gtag("event","page_view"')).toHaveLength(2);
     expect(html).toContain('Object.defineProperty(document,"cookie"');
     vi.stubEnv("GA4_MEASUREMENT_ID", "invalid");
     expect(frame().status).toBe(404);

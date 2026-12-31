@@ -34,10 +34,14 @@ addEventListener("message", function start(event) {
   Object.defineProperty(document,"cookie",{get:()=>"",set:()=>{}});
   window.dataLayer = [];
   function gtag(){dataLayer.push(arguments)}
+  window.gtag=gtag;
   gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"});
+  gtag("set","send_page_view",false);
   gtag("js",new Date());
   const fixed = {page_location:"${publicHome}",page_referrer:"",page_title:"SelahKeep"};
-  gtag("config","${id}",{...fixed,send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,storage:"none",client_id:crypto.randomUUID()});
+  gtag("set",fixed);
+  gtag("config","${id}",{...fixed,send_page_view:false,ignore_referrer:true,allow_google_signals:false,allow_ad_personalization_signals:false,storage:"none",client_id:crypto.randomUUID()});
+  gtag("event","page_view",{send_to:"${id}",...fixed});
   const tag=document.createElement("script");
   tag.referrerPolicy="no-referrer";
   tag.src="https://www.googletagmanager.com/gtag/js?id=${id}";
