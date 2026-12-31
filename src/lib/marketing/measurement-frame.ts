@@ -25,18 +25,19 @@ export function measurementFrame(request: Request) {
   }
   const nonce = crypto.randomUUID();
   // An opaque sandbox cannot inspect its parent. Only the parent may start the tag.
-  const html = `<!doctype html><meta charset="utf-8"><title>Public page count</title>
+  const html = `<!doctype html><meta charset="utf-8"><title>SelahKeep</title>
 <script nonce="${nonce}">
 addEventListener("message", function start(event) {
   if(event.source !== parent || event.origin !== "${origin}" || event.data !== "count" || parent === window) return;
   removeEventListener("message", start);
+  // Opaque documents throw on cookie reads. Give the tag an empty, inert interface.
+  Object.defineProperty(document,"cookie",{get:()=>"",set:()=>{}});
   window.dataLayer = [];
   function gtag(){dataLayer.push(arguments)}
   gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"});
   gtag("js",new Date());
   const fixed = {page_location:"${publicHome}",page_referrer:"",page_title:"SelahKeep"};
-  gtag("config","${id}",{...fixed,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,storage:"none",client_id:crypto.randomUUID()});
-  gtag("event","page_view",fixed);
+  gtag("config","${id}",{...fixed,send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,storage:"none",client_id:crypto.randomUUID()});
   const tag=document.createElement("script");
   tag.referrerPolicy="no-referrer";
   tag.src="https://www.googletagmanager.com/gtag/js?id=${id}";

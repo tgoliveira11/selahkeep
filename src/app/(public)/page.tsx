@@ -7,7 +7,10 @@ import { VaultIllustration } from "@/components/marketing/vault-illustration";
 import { SampleNotebook } from "@/components/marketing/sample-notebook";
 import "./showcase.css";
 
-export const metadata = { alternates: { canonical: "https://www.selahkeep.com/" } };
+export const metadata = {
+  alternates: { canonical: "https://www.selahkeep.com/" },
+  verification: { google: "CGrtJLkTJuO0CY6OC_WCBiYKV1rCmz2hu1KSnECkFQo" },
+};
 
 export default function HomePage() {
   const capture =

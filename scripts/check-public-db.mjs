@@ -81,6 +81,11 @@ async function check() {
         const nonce = res.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1];
         assert.ok(nonce && !nonces.has(nonce));
         nonces.add(nonce);
+        if (!baseline && path === "/" && method === "GET") {
+          const head = body.split("</head>")[0];
+          assert.ok(head.includes('<link rel="canonical" href="https://www.selahkeep.com/"'));
+          assert.ok(head.includes('<meta name="google-site-verification" content="CGrtJLkTJuO0CY6OC_WCBiYKV1rCmz2hu1KSnECkFQo"'));
+        }
         if (method === "HEAD") assert.equal(body, "");
         else if (!baseline && path === "/robots.txt") {
           assert.match(res.headers.get("content-type"), /^text\/plain/);

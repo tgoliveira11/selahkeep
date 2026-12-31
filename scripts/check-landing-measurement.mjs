@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
         n++;
         return r.fulfill({
           contentType: "application/javascript",
-          body: 'window.testCount=dataLayer.filter(x=>x[0]==="event"&&x[1]==="page_view").length',
+          body: 'window.testCount=dataLayer.filter(x=>x[0]==="config"&&x[2].send_page_view).length',
         });
       }
       if (!url.startsWith(home)) {

@@ -51,4 +51,6 @@ After an authorized deployment, compare 24 hours against equivalent weekday/time
 
 ## Consent smoke test
 
-Start a synthetic production build on loopback port 3271 with VERCEL_ENV=production and GA4_MEASUREMENT_ID=G-1234567890. With the temporary browser dependencies above, run `node scripts/check-landing-measurement.mjs`. It maps the canonical host to loopback and supplies iframe fetch metadata because Playwright reissues the request. It replaces the Google tag with a counter and aborts every other external request. The check covers opt-in, refusal, withdrawal, navigation and the queued event. It cannot verify ingestion by Google.
+Start a synthetic production build on loopback port 3271 with VERCEL_ENV=production and GA4_MEASUREMENT_ID=G-1234567890. With the temporary browser dependencies above, run `node scripts/check-landing-measurement.mjs`. It maps the canonical host to loopback and supplies iframe fetch metadata because Playwright reissues the request. It replaces the Google tag with a counter and aborts every other external request. The check covers opt-in, refusal, withdrawal, navigation and the queued configuration. It cannot verify ingestion by Google.
+
+GA4 can report the fixed sandbox path /public-view instead of the supplied canonical URL. Both represent only the public homepage. Use one automatic view per configuration. Do not send a second explicit event.
